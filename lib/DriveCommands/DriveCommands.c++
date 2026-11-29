@@ -286,7 +286,7 @@ float erreur;
 
 void followLine(float base_speed = 0.15) {
   float kp = 0.015 * (base_speed*base_speed/(0.15*0.15));
-  float ki = 0.00002 * (base_speed*base_speed/(0.15*0.15));//0.00002
+  float ki = 0.00001 * (base_speed*base_speed/(0.15*0.15));//0.00002
   float kd = 0.5 * (base_speed*base_speed/(0.15*0.15));//1.5
   
   int numberOfCaptor = 7;
@@ -308,10 +308,12 @@ void followLine(float base_speed = 0.15) {
   //Valeurs des corrections PID
    float P = erreur;
          I += erreur*dt;
+         I = constrain(I, -1000, 1000); 
    float D = (erreur - last_error)/dt;
 
    float correction = P*kp + I*ki + D*kd;
    float new_speed_L = base_speed - correction;
    moveIndependant(base_speed, new_speed_L);
+   last_error = erreur;
    last_time = now;
 }

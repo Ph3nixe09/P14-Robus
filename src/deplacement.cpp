@@ -4,20 +4,28 @@
 #include <DriveCommands.h>   
 // #include <Interactions.h>
 
+const unsigned long DUREE_RETOUR_MS = 9000;
 int nbChambre = 0;
 int coteChambre = 0;   // -1 = gauche, +1 = droite
 bool stepdeplacement;
 void dataExtractionOrganiser();   
+unsigned long tempsDebut = 0;
+extern float I;
+extern float last_time;
+extern float last_error;
 
+void resetSuiviLigne() {
+  I = 0;
+  last_error = 0;
+  last_time = millis();
+}
 
 enum Etat {
   LIGNE_MILIEU,
   AVANCER_INTERSECTION,
   TOURNER_VERS_CHAMBRE,
-  AVANCER_CHAMBRE,
   PROGRAMME_INTERACTION,
-  RETOUR_LIGNE,
-  AVANCER_RETOUR,
+  ATTENTE,
   TOURNER_VERS_MILIEU,
   DEMI_TOUR_FINAL,
   RETOUR_DEPART,
@@ -33,102 +41,87 @@ void deplacement(bool init = false) {
       stepdeplacement = true;
       nbChambre = 0;
       coteChambre = 0;
+       resetSuiviLigne(); 
       etat = LIGNE_MILIEU;
     }
     if (stepdeplacement) {
       switch (etat) {
     
       case LIGNE_MILIEU:
-        if (nbChambre >= 1) {
-          tourner(180, 0.1);
+        if (nbChambre >= 5) {
+          tourner(180, 0.15);
+          tempsDebut = millis(); 
           etat = DEMI_TOUR_FINAL;
         }
         else if (getLineLeft_L() || getLineRight_R()) {
           if (getLineLeft_L()) {
-            coteChambre = 1;
-          } else {
             coteChambre = -1;
+          } 
+          
+          if (getLineRight_R()) {
+            coteChambre = 1;
           }
-          driveDistanceBackward(10, 0.2);   // on lance l'avance jusqu'au centre de l'intersection
+          driveDistance(19, 0.15);   // on lance l'avance jusqu'au centre de l'intersection
           etat = AVANCER_INTERSECTION;
         }
         else {
           followLine(0.15);
         }
         break;
-
       case AVANCER_INTERSECTION:
-        driveDistanceBackward(0, 0.2);   // on continue l'avance
+        driveDistance(0, 0.15);   // on continue l'avance
         if (endMoving()) {
-          tourner(coteChambre * 90, 0.25);   // on lance le virage
+          tourner(coteChambre * 90, 0.15);   // on lance le virage
           etat = TOURNER_VERS_CHAMBRE;
         }
         break;
 
       case TOURNER_VERS_CHAMBRE:
         tourner(0, 0);   // on continue le virage
-        if (endMoving()) {
-          etat = AVANCER_CHAMBRE;
+        if (endMoving()) { 
+          etat = PROGRAMME_INTERACTION; 
         }
         break;
 
-      case AVANCER_CHAMBRE:
-        // Le bout de la chambre : les 3 capteurs ne voient plus la ligne
-        if (!getLineLeft_L() && !getLineMid() && !getLineRight_R()) {
-          stop();
-          tourner(180, 0.25);
-          etat = PROGRAMME_INTERACTION;
-        } else {
-          followLine(0.15);
-        }
-        break;
  //Il faut changer du code quand le fichier interaction serait fonctionnel, enlever tourner(180, 25), car il tournera dans l'autre code
       case PROGRAMME_INTERACTION:
         tourner(0,0);
-        if (endMoving())  {
-        etat = RETOUR_LIGNE;
+        if (endMoving()) {
+          tempsDebut = millis();
+          etat = ATTENTE;
         } 
         break;
 
-      case RETOUR_LIGNE:
-      // Les 3 capteurs voient la ligne du milieu en même temps
-        if (getLineLeft_R() && getLineMid() && getLineRight_L()) {
-          driveDistanceBackward(10, 0.2);
-          etat = AVANCER_RETOUR;
-        } else {
-          followLine(0.15);
-        }
-        break;
-
-      case AVANCER_RETOUR:
-        driveDistanceBackward(0, 0.2);
-        if (endMoving()) {
-          tourner(coteChambre * 90, 0.25);
-          etat = TOURNER_VERS_MILIEU;
-        }
+     case ATTENTE:
+      if (millis() - tempsDebut >= 1000) {
+        tourner(coteChambre * 90 * -1, 0.15);
+        etat = TOURNER_VERS_MILIEU;
+       } 
         break;
 
       case TOURNER_VERS_MILIEU:
         tourner(0, 0);
         if (endMoving()) {
           nbChambre = nbChambre + 1;
+          resetSuiviLigne(); 
           etat = LIGNE_MILIEU;
         }
         break;
 
       case DEMI_TOUR_FINAL:
         tourner(0, 0);
-        if (endMoving()) {
-          etat = RETOUR_DEPART;
-        }
+        if (millis() - tempsDebut > 300 && endMoving()) {
+        tempsDebut = millis();
+        resetSuiviLigne(); 
+        etat = RETOUR_DEPART;
+      }
         break;
 
       case RETOUR_DEPART:
-        if (!getLineLeft_L() && !getLineMid() && !getLineRight_R()) {
+        followLine(0.25);
+        if (millis() - tempsDebut > DUREE_RETOUR_MS) {
           stop();
           etat = FIN;
-        } else {
-          followLine(0.15);
         }
         break;
   
@@ -149,8 +142,7 @@ bool enddeplacement() {
 //Test 
 const char* nomsEtats[] = {
   "LIGNE_MILIEU", "AVANCER_INTERSECTION", "TOURNER_VERS_CHAMBRE",
-  "AVANCER_CHAMBRE", "PROGRAMME_INTERACTION", "RETOUR_LIGNE",
-  "AVANCER_RETOUR", "TOURNER_VERS_MILIEU", "DEMI_TOUR_FINAL",
+ "PROGRAMME_INTERACTION", "ATTENTE","TOURNER_VERS_MILIEU", "DEMI_TOUR_FINAL",
   "RETOUR_DEPART", "FIN"
 };
 
@@ -167,10 +159,10 @@ void setup() {
 
 
 void loop() {
-  if (getBumberLeft()) {      // bumper arrière : démarre le parcours
+  if (getBumberFront()) {      // bumper arrière : démarre le parcours
     deplacement(true);
   }
-  if (getBumberFront()) {     // bumper avant : arrêt d'urgence
+  if (getBumberLeft()) {     // bumper avant : arrêt d'urgence
     stepdeplacement = false;
     stop();
   }
