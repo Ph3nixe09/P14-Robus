@@ -1,11 +1,13 @@
 #include <Arduino.h>
 #include <numpad.h>
 #include <Interactions.h>
+#include <LCD.h>
 
 int i = 0;
 
 void setup(){
   Serial.begin(9600);
+  startLCD();
 }
   
 void loop(){

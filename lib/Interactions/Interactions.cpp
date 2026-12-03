@@ -46,6 +46,12 @@ enum Question_State {
     Q2
 } question_state;
 
+enum Subinteractions_State {
+    GETNUMBER,
+    GETTHERMO,
+    TIMER,
+} subinteractions_state;
+
 const char* affichage;
 
 const char* questions[] {
@@ -54,13 +60,7 @@ const char* questions[] {
     "Mal à la tête?",
     "Mal à la gorge?",
 } ;
-enum Subinteractions_State {
-    GETNUMBER,
-    GETTHERMO,
-    TIMER,
-};
 
-Subinteractions_State subinteractions_state;
 
 void startInteractionsTimer(long duration = 5000){
     interactions_start_time = millis();
