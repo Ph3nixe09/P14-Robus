@@ -75,7 +75,7 @@ void startLCD() {
 
 void LCD(const char* ligne1,const char* ligne2,const char* ligne3,const char* ligne4) {
   lcd.clear();
-
+  delay(5);
   lcd.setCursor(0, 0);
   lcd.write(ligne1);
   delay(5);
@@ -92,7 +92,7 @@ void LCD(const char* ligne1,const char* ligne2,const char* ligne3,const char* li
 void clearLCD(){
   lcd.clear();
 }
-/*
+/* LCD("Allo","",)
 void loop() {
   LCD("Entrez votre age","dans le clavier","numerique","Oui: 1    Non: 2");
 

@@ -3,6 +3,8 @@
 #include <DriveCommands.h>
 #include <rfid2.h>
 #include <Distributor.h>
+#include <numpad.h>
+#include <LCD.h>
 // Note : There is still some header files to add here
 
 /*
@@ -21,10 +23,22 @@ float temperature = 0; // In Celsius ?
 bool answer[3] = {false, false, false};
 bool interactions_running = false;
 
-enum Interactions_State {
+enum Interactions_State { // The states are in order
+    RFID,
+    AGE, // inclu affichage age + # patient
+    QUESTIONS,
+    THERMO, // inclu affichage
+    CARDIAC, // inclu affichage
     CALCUL,
-    DISTRIBUTION,
     TOURNER,
+    DISTRIBUTION,
+};
+
+const char* questions[] {
+    "Oui:A/ Non:B"
+    "Quel âge as-tu?",
+    "Mal à la tête?",
+    "Mal à la gorge?",
 };
 
 Interactions_State state;
@@ -87,19 +101,27 @@ void interactionsControl(bool init = false){
 
     if (interactions_running){
         switch (state) {
+            case RFID:
+                break;
+            case AGE:                
+                break;
+            case QUESTIONS:
+                break;
+            case THERMO:
+                break;
+            case CARDIAC:
+                break;
             case CALCUL:
                 dataExtraction();
-                tourner(180, 0.5);
+                tourner(180, 0.3);
                 state = TOURNER;
                 break;
-            
             case TOURNER:
                 tourner();
                 if (endMoving()){
                     state = DISTRIBUTION;
                 }
                 break;
-
             case DISTRIBUTION:
                 // Rotates the robot to face the patient (angle, speed)(180, 0.5)
                 int trueSizeofAnswer = sizeof(answer) / sizeof(answer[0]);
