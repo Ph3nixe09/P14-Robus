@@ -22,26 +22,34 @@ int BPM = 0; // Beats per minute
 float temperature = 0; // In Celsius ?
 bool answer[3] = {false, false, false};
 bool interactions_running = false;
+char age[3]  = {""};
+int agelen = 0;
 
 enum Interactions_State { // The states are in order
     RFID,
-    AGE, // inclu affichage age + # patient
     QUESTIONS,
     THERMO, // inclu affichage
     CARDIAC, // inclu affichage
     CALCUL,
     TOURNER,
     DISTRIBUTION,
-};
+} state;
+
+enum Question_State {
+    AGE,
+    Q1,
+    Q2
+} question_state;
+
+int age;
 
 const char* questions[] {
     "Oui:A/ Non:B"
     "Quel âge as-tu?",
     "Mal à la tête?",
     "Mal à la gorge?",
-};
+} ;
 
-Interactions_State state;
 
 // These function are placebo function, they do nothing except fill the space before the real function get created
 float Thermo(){}
@@ -95,7 +103,9 @@ bool endInteractions(){
 
 void interactionsControl(bool init = false){
     if (init){
-        state = CALCUL;
+        state = QUESTIONS;
+        question_state = AGE;
+        memset(age, 0 , 3);
         interactions_running = true;
     }
 
@@ -103,9 +113,42 @@ void interactionsControl(bool init = false){
         switch (state) {
             case RFID:
                 break;
-            case AGE:                
-                break;
             case QUESTIONS:
+                char key = getNumpad();
+                LCD("Entrez votre age", age, "Appuyez oui si", "Vous avez terminez");
+                switch(question_state) {
+                    case AGE:
+                        if (key) { // Une touche a été peser 
+                        if (isdigit(key)) {
+                        if (agelen == 0) {
+                            age[1] = key;
+
+                        } else if (agelen == 1) {
+                            age[0] = age[1];
+                            age[1] = key;
+                        }
+                        LCD(age, "", "", "");
+                        agelen += 1;
+                        } else if (key == 'A' || agelen == 2) {
+                            Serial.println(age);
+                            agelen = 0;
+                        }
+                    }
+                    
+  
+
+                        if (key) { // Une touche a été peser 
+                            Serial.println(key);
+                        
+                            // La touche est stockée dans key
+                            // Changer l'état de la commande
+                        }
+                    break;
+                    case Q1:
+                    break;
+                    case Q2:
+                    break;
+                }
                 break;
             case THERMO:
                 break;

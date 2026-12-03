@@ -7,6 +7,8 @@
 #include <InfraReceiv.h>
 #include <Distributor.h>
 #include <LCD.h>
+#include <Interactions.h>
+
 
 enum RobotState {
   WAITING_FOR_IR,
@@ -69,24 +71,15 @@ void loop() {
 
   switch (state) {
     case WAITING_FOR_IR:
-      if (getBumberRear() && testing) { // POUR TESTER
-        distribute(1);
-        state = TEST_COMMAND;
-        delay(500);  //Pour pas activer le bumper_safety (a enlever sur le final)
-        bumper_safety = true;  //Pour pas activer le bumper_safety (a enlever sur le final)
-        driveDistance(100);
-      }
       if (getBumberFront() && testing) { // POUR TESTER
-        distribute(2);
+        interactionsControl(true);
         state = TEST_COMMAND;
       }
+
       break;
     
     case TEST_COMMAND:
-      distribute();
-      if (endDistributor()) {
-        state = WAITING_FOR_IR;
-      }
+      interactionsControl();
       break;
   }
   delay(20); // clock de la boucle
