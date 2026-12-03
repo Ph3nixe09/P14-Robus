@@ -6,6 +6,7 @@
 #include <rfid2.h>
 #include <InfraReceiv.h>
 #include <Distributor.h>
+#include <LCD.h>
 
 enum RobotState {
   WAITING_FOR_IR,
@@ -28,7 +29,8 @@ void setup() {
   ledInit();
   drivetrainInit();
   servoInit();
-  // rfidInit();
+  rfidInit();
+  startLCD();
   count = 0;
 
   state = WAITING_FOR_IR;
@@ -70,8 +72,10 @@ void loop() {
       if (getBumberRear() && testing) { // POUR TESTER
         distribute(1);
         state = TEST_COMMAND;
+        delay(500);  //Pour pas activer le bumper_safety (a enlever sur le final)
+        bumper_safety = true;  //Pour pas activer le bumper_safety (a enlever sur le final)
+        driveDistance(100);
       }
-
       if (getBumberFront() && testing) { // POUR TESTER
         distribute(2);
         state = TEST_COMMAND;
