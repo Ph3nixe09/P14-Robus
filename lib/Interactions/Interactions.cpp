@@ -30,9 +30,9 @@ const char* questions[] {
 };
 
 // Timer variables
-long RFID_start_time;
-bool RFID_timer_on = true;
-long RFID_timer_duration;
+long interactions_start_time;
+bool interactions_timer_on = true;
+long interactions_timer_duration;
 
 enum Interactions_State { // The states are in order
     RFID,
@@ -104,10 +104,10 @@ bool endInteractions(){
     return !interactions_running;
 }
 
-void startRFIDTimer(long duration = 5000){
-    RFID_start_time;
-    RFID_timer_on = true;
-    RFID_timer_duration = duration;
+void startInteractionsTimer(long duration = 5000){
+    interactions_start_time;
+    interactions_timer_on = true;
+    interactions_timer_duration = duration;
 }
 
 void interactionsControl(bool init = false){
@@ -130,15 +130,15 @@ void interactionsControl(bool init = false){
                         }
                         break;
                     case TIMER:
-                        startRFIDTimer();
-                        if (RFID_timer_on){
-                            long delta = millis() - RFID_start_time;
+                        startInteractionsTimer();
+                        if (interactions_timer_on){
+                            long delta = millis() - interactions_start_time;
 
-                            if (delta < RFID_timer_duration){
+                            if (delta < interactions_timer_duration){
                                 LCD(affichage, "", "", questions[0]);
                             }
                             else{
-                                RFID_timer_on = false;
+                                interactions_timer_on = false;
                                 state = AGE;
                                 rfid_state = GETNUMBER;
                             }
