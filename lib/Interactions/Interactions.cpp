@@ -17,7 +17,7 @@
 // Variables :
 int ID = 0;
 int BPM = 0; // Beats per minute
-int temperature = 0; // In Celsius ?
+float temperature = 0; // In Celsius ?
 bool answer[3] = {false, false, false};
 bool interactions_running = false;
 
@@ -30,7 +30,7 @@ enum Interactions_State {
 Interactions_State state;
 
 // These function are placebo function, they do nothing except fill the space before the real function get created
-int Thermo(){}
+float Thermo(){}
 int Cardiac(){}
 bool Question1(){}
 bool Question2(){}
@@ -119,7 +119,7 @@ void interactionsControl(bool init = false){
                     distribute(1); // Distribute a Red pill
                 }
                 // To give green pills
-                if (temperature > 37){ // If the temperature is higher the the normal temp of 37 Celsius, then a GREEN pill is given
+                if (temperature > 30.00){ // If the temperature is higher the the normal temp of 37 Celsius, then a GREEN pill is given
                     // Distribute a Blue and Red pill
                     distribute(1);
                     distribute(2);
