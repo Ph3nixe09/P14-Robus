@@ -22,6 +22,17 @@ int BPM = 0; // Beats per minute
 float temperature = 0; // In Celsius ?
 bool answer[3] = {false, false, false};
 bool interactions_running = false;
+const char* questions[] {
+    "Oui:A/ Non:B"
+    "Quel âge as-tu?",
+    "Mal à la tête?",
+    "Mal à la gorge?",
+};
+
+// Timer variables
+long RFID_start_time;
+bool RFID_timer_on = true;
+long RFID_timer_duration;
 
 enum Interactions_State { // The states are in order
     RFID,
@@ -34,14 +45,14 @@ enum Interactions_State { // The states are in order
     DISTRIBUTION,
 };
 
-const char* questions[] {
-    "Oui:A/ Non:B"
-    "Quel âge as-tu?",
-    "Mal à la tête?",
-    "Mal à la gorge?",
+enum RFID_state {
+    GETNUMBER,
+    TIMER,
 };
 
+// Enum variables
 Interactions_State state;
+RFID_state rfid_state;
 
 // These function are placebo function, they do nothing except fill the space before the real function get created
 float Thermo(){}
@@ -93,15 +104,47 @@ bool endInteractions(){
     return !interactions_running;
 }
 
+void startRFIDTimer(long duration = 5000){
+    RFID_start_time;
+    RFID_timer_on = true;
+    RFID_timer_duration = duration;
+}
+
 void interactionsControl(bool init = false){
     if (init){
-        state = CALCUL;
+        state = RFID;
+        rfid_state = GETNUMBER;
         interactions_running = true;
     }
 
     if (interactions_running){
         switch (state) {
             case RFID:
+                const char* affichage;
+                switch (rfid_state){
+                    case GETNUMBER:
+                        if (cardPresent()){
+                            ID = ReadRFID();
+                            affichage = "Salut patient " + ID;
+                            rfid_state = TIMER;
+                        }
+                        break;
+                    case TIMER:
+                        startRFIDTimer();
+                        if (RFID_timer_on){
+                            long delta = millis() - RFID_start_time;
+
+                            if (delta < RFID_timer_duration){
+                                LCD(affichage, "", "", questions[0]);
+                            }
+                            else{
+                                RFID_timer_on = false;
+                                state = AGE;
+                                rfid_state = GETNUMBER;
+                            }
+                        }
+                        break;
+                }
                 break;
             case AGE:                
                 break;
