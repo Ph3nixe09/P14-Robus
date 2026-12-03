@@ -20,7 +20,7 @@
 int ID = 0;
 int BPM = 0; // Beats per minute
 float temperature = 0; // In Celsius ?
-bool answer[3] = {false, false, false};
+bool answer[3] = {false, false, false}; // 1 : true si adulte, false si enfant 2 : tete, 3 : gorge
 bool interactions_running = false;
 char age[3]  = {""};
 int agelen = 0;
@@ -108,41 +108,60 @@ void interactionsControl(bool init = false){
                 break;
             case QUESTIONS:
                 char key = getNumpad();
-                switch(question_state) {
-                    case AGE:
-                        if (key) { // Une touche a été peser 
-                        if (isdigit(key)) {
-                        if (agelen == 0) {
-                            age[0] = '0';
-                            age[1] = key;
+                if (key) { // Une touche a été peser 
+                    switch(question_state) {
+                        case AGE:
+                            if (isdigit(key)) {
+                                if (agelen == 0) {
+                                    age[0] = '0';
+                                    age[1] = key;
 
-                        } else if (agelen == 1) {
-                            age[0] = age[1];
-                            age[1] = key;
-                        }
-                        agelen += 1;
-                        LCD("Entrez votre age", age, "Appuyez oui si", "pour confirmer");
-                        } else if (key == 'A' || agelen == 2) {
-                            Serial.println(age);
-                            agelen = 0;
-                        }
+                                } else if (agelen == 1) {
+                                    age[0] = age[1];
+                                    age[1] = key;
+                                    agelen = 0;
+                                }
+                                agelen += 1;
+                                LCD("Entrez votre age", age, "Appuyez oui", "pour confirmer");
+                            } else if (key == 'A') {
+                                question_state = Q1;
+                                if (atoi(age) <= 18) {
+                                    answer[0] = false;
+                                } else {
+                                    answer[0] = true;
+                                }
+                                LCD("As-tu mal", "a la tete?", "", "oui ou non");
+                            }
+                            break;
+                        case Q1:
+                            if (key == 'A' || key == 'B') {
+                                if (key == 'A') {
+                                    answer[1] = true;
+                                } else {
+                                    answer[1] = false;
+                                }
+                                LCD("As-tu mal", "a la gorge?", "", "oui ou non");
+                                question_state = Q2;
+                            }
+                            break;
+                        case Q2:
+                            if (key == 'A' || key == 'B') {
+                                if (key == 'A') {
+                                    answer[2] = true;
+                                } else {
+                                    answer[2] = false;
+                                }
+                                LCD("", "", "", "");
+                                Serial.print("Adulte: "); Serial.println(answer[0]);
+                                Serial.print("Tete: "); Serial.println(answer[1]);
+                                Serial.print("Gorge: "); Serial.println(answer[2]);
+                                state = THERMO;
+                            }
+                        break;
                     }
-                    
-  
-
-                        if (key) { // Une touche a été peser 
-                            Serial.println(key);
-                        
-                            // La touche est stockée dans key
-                            // Changer l'état de la commande
-                        }
-                    break;
-                    case Q1:
-                    break;
-                    case Q2:
-                    break;
                 }
                 break;
+
             case THERMO:
                 switch (subinteractions_state)
                 {
@@ -197,4 +216,3 @@ void interactionsControl(bool init = false){
         }
     }
 }
-
