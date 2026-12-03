@@ -46,7 +46,7 @@ enum Question_State {
     Q2
 } question_state;
 
-int age;
+const char* affichage;
 
 const char* questions[] {
     "Oui:A/ Non:B"
@@ -62,58 +62,8 @@ enum Subinteractions_State {
 
 Subinteractions_State subinteractions_state;
 
-// These function are placebo function, they do nothing except fill the space before the real function get created
-float Thermo(){}
-int Cardiac(){}
-bool Question1(){}
-bool Question2(){}
-bool Question3(){}
-
-// These function are the ones that will actually be used
-void dataExtraction(){
-    ID = ReadRFID(); // True fonction
-    BPM = Cardiac();
-    temperature = Thermo();
-    answer[0] = Question1();
-    answer[1] = Question2();
-    answer[2] = Question3();
-}
-
-/*void PillsOrganiser(bool answer[3], int BPM, int temperature){
-    // Rotates the robot to face the patient (angle, speed)(180, 0.5)
-    tourner(180, 0.5);
-
-    // To give BLUE pills
-    int trueSizeofAnswer = sizeof(answer) / sizeof(answer[0]);
-    int trueAnswerCounter = 0;
-    for(int i=0; i<(sizeof(answer)/sizeof(answer[0])); i++){
-        if (answer[i] == true){
-            trueAnswerCounter++;
-        }
-    }
-    
-    if (trueAnswerCounter >= trueSizeofAnswer){
-        distribute(2); // Distribute a Blue pill
-    }
-
-    // To give red pills
-    if (BPM > 100){ // If the heart rate is higher then 100 BPM then a RED pills is given
-        distribute(1); // Distribute a Red pill
-    }
-    // To give green pills
-    if (temperature > 37){ // If the temperature is higher the the normal temp of 37 Celsius, then a GREEN pill is given
-        // Distribute a Blue and Red pill
-        distribute(1);
-        distribute(2);
-    }
-}*/
-
-bool endInteractions(){
-    return !interactions_running;
-}
-
 void startInteractionsTimer(long duration = 5000){
-    interactions_start_time;
+    interactions_start_time = millis();
     interactions_timer_on = true;
     interactions_timer_duration = duration;
 }
@@ -148,7 +98,7 @@ void interactionsControl(bool init = false){
                             }
                             else{
                                 interactions_timer_on = false;
-                                state = AGE;
+                                state = QUESTIONS;
                                 subinteractions_state = GETNUMBER;
                             }
                         }
@@ -204,7 +154,6 @@ void interactionsControl(bool init = false){
             case CARDIAC:
                 break;
             case CALCUL:
-                dataExtraction();
                 tourner(180, 0.3);
                 state = TOURNER;
                 break;
@@ -247,3 +196,4 @@ void interactionsControl(bool init = false){
         }
     }
 }
+
