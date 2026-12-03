@@ -28,6 +28,7 @@ const char* questions[] {
     "Mal à la tête?",
     "Mal à la gorge?",
 };
+const char* affichage;
 
 // Timer variables
 long interactions_start_time;
@@ -45,14 +46,15 @@ enum Interactions_State { // The states are in order
     DISTRIBUTION,
 };
 
-enum RFID_state {
+enum Subinteractions_State {
     GETNUMBER,
+    GETTHERMO,
     TIMER,
 };
 
 // Enum variables
 Interactions_State state;
-RFID_state rfid_state;
+Subinteractions_State subinteractions_state;
 
 // These function are placebo function, they do nothing except fill the space before the real function get created
 float Thermo(){}
@@ -113,20 +115,19 @@ void startInteractionsTimer(long duration = 5000){
 void interactionsControl(bool init = false){
     if (init){
         state = RFID;
-        rfid_state = GETNUMBER;
+        subinteractions_state = GETNUMBER;
         interactions_running = true;
     }
 
     if (interactions_running){
         switch (state) {
             case RFID:
-                const char* affichage;
-                switch (rfid_state){
+                switch (subinteractions_state){
                     case GETNUMBER:
                         if (cardPresent()){
                             ID = ReadRFID();
                             affichage = "Salut patient " + ID;
-                            rfid_state = TIMER;
+                            subinteractions_state = TIMER;
                         }
                         break;
                     case TIMER:
@@ -140,7 +141,7 @@ void interactionsControl(bool init = false){
                             else{
                                 interactions_timer_on = false;
                                 state = AGE;
-                                rfid_state = GETNUMBER;
+                                subinteractions_state = GETNUMBER;
                             }
                         }
                         break;
@@ -151,6 +152,13 @@ void interactionsControl(bool init = false){
             case QUESTIONS:
                 break;
             case THERMO:
+                switch (subinteractions_state)
+                {
+                    case GETTHERMO:
+                        break;
+                    case TIMER:
+                        break;
+                }
                 break;
             case CARDIAC:
                 break;
