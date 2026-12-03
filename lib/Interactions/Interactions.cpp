@@ -25,6 +25,11 @@ bool interactions_running = false;
 char age[3]  = {""};
 int agelen = 0;
 
+// Timer variables
+long interactions_start_time;
+bool interactions_timer_on = true;
+long interactions_timer_duration;
+
 enum Interactions_State { // The states are in order
     RFID,
     QUESTIONS,
@@ -49,7 +54,13 @@ const char* questions[] {
     "Mal à la tête?",
     "Mal à la gorge?",
 } ;
+enum Subinteractions_State {
+    GETNUMBER,
+    GETTHERMO,
+    TIMER,
+};
 
+Subinteractions_State subinteractions_state;
 
 // These function are placebo function, they do nothing except fill the space before the real function get created
 float Thermo(){}
@@ -101,17 +112,48 @@ bool endInteractions(){
     return !interactions_running;
 }
 
+void startInteractionsTimer(long duration = 5000){
+    interactions_start_time;
+    interactions_timer_on = true;
+    interactions_timer_duration = duration;
+}
+
 void interactionsControl(bool init = false){
     if (init){
+        memset(age, 0 , 3);
         state = QUESTIONS;
         question_state = AGE;
-        memset(age, 0 , 3);
+        subinteractions_state = GETNUMBER;
         interactions_running = true;
     }
 
     if (interactions_running){
         switch (state) {
             case RFID:
+                switch (subinteractions_state){
+                    case GETNUMBER:
+                        if (cardPresent()){
+                            ID = ReadRFID();
+                            affichage = "Salut patient " + ID;
+                            subinteractions_state = TIMER;
+                        }
+                        break;
+                    case TIMER:
+                        startInteractionsTimer();
+                        if (interactions_timer_on){
+                            long delta = millis() - interactions_start_time;
+
+                            if (delta < interactions_timer_duration){
+                                LCD(affichage, "", "", questions[0]);
+                            }
+                            else{
+                                interactions_timer_on = false;
+                                state = AGE;
+                                subinteractions_state = GETNUMBER;
+                            }
+                        }
+                        break;
+                }
                 break;
             case QUESTIONS:
                 char key = getNumpad();
@@ -151,6 +193,13 @@ void interactionsControl(bool init = false){
                 }
                 break;
             case THERMO:
+                switch (subinteractions_state)
+                {
+                    case GETTHERMO:
+                        break;
+                    case TIMER:
+                        break;
+                }
                 break;
             case CARDIAC:
                 break;
