@@ -75,6 +75,7 @@ void interactionsControl(bool init = false){
         question_state = AGE;
         subinteractions_state = GETNUMBER;
         interactions_running = true;
+        LCD("Entrez votre age", "", "Appuyez oui si", "pour confirmer");
     }
 
     if (interactions_running){
@@ -107,20 +108,20 @@ void interactionsControl(bool init = false){
                 break;
             case QUESTIONS:
                 char key = getNumpad();
-                LCD("Entrez votre age", age, "Appuyez oui si", "Vous avez terminez");
                 switch(question_state) {
                     case AGE:
                         if (key) { // Une touche a été peser 
                         if (isdigit(key)) {
                         if (agelen == 0) {
+                            age[0] = '0';
                             age[1] = key;
 
                         } else if (agelen == 1) {
                             age[0] = age[1];
                             age[1] = key;
                         }
-                        LCD(age, "", "", "");
                         agelen += 1;
+                        LCD("Entrez votre age", age, "Appuyez oui si", "pour confirmer");
                         } else if (key == 'A' || agelen == 2) {
                             Serial.println(age);
                             agelen = 0;
