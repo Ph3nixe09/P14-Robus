@@ -10,7 +10,6 @@ void setup(){
 }
   
 void loop(){
-  ThermoInit();
-  delay(1000);
-  Serial.println(ThermoReading());
+  ThermoReading();
+  delay(20);
 }

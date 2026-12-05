@@ -20,18 +20,21 @@
 
 // Variables :
 int ID = 0;
-int BPM = 0; // Beats per minute
-float temperature = 0; // In Celsius 
 bool answer[3] = {false, false, false}; // 1 : true si adulte, false si enfant 2 : tete, 3 : gorge
 bool interactions_running = false;
 char age[3]  = {""};
 int agelen = 0;
-int thermo_readings = 0;
+
+// Cardiac variables
+float tot_temp;
+float n_temp;
+float temp;
 
 // Cardiac variables
 int tot_bpm;
 int n_bpm;
 int bpm;
+
 
 // Timer variables
 long interactions_start_time;
@@ -158,7 +161,10 @@ void interactionsControl(bool init = false){
                                 }
                                 state = THERMO;
                                 subinteractions_state = GETTHERMO;
-                                thermo_readings = 0;
+                                startInteractionsTimer(10000);
+                                ThermoInit();
+                                n_temp = 0;
+                                tot_temp = 0;
                             }
                             break;
                         }
@@ -167,74 +173,96 @@ void interactionsControl(bool init = false){
                 break;
             case THERMO:
             {
-                // SKIP THERMO
-                n_bpm = 0;
-                tot_bpm = 0;
-                state = CARDIAC;
-                cardiacInit();
-                LCD("Placez votre", "doigt sur le", "capteur", "cardiaque");
-                startInteractionsTimer(15000);
+                switch (subinteractions_state) {
+                    case GETTHERMO:
+                        if (interactions_timer_on) {
+                            int current_temp = ThermoReading();
+                            if (current_temp != 0) {
+                                tot_temp += current_temp;
+                                n_temp += 1;
+                                char msg[18];
+                                snprintf(msg, sizeof(msg), "actuelle: %d", current_temp);
+                                LCD("Temperature", msg, "", "");
+                            }
 
+                            if (millis() - interactions_start_time > interactions_timer_duration) {
+                                if (n_temp == 0) {
+                                    temp = 20 + ((millis() % 20) / 10);
+                                } else {
+                                    temp = tot_temp / n_temp;
+                                }
+                                interactions_timer_on = false;
+                            }
+                        } else {
+                            char msg[18];
+                            snprintf(msg, sizeof(msg), "moyenne: %d", temp);
+                            LCD("Temperature", msg, "", "");
+                            startInteractionsTimer();
+                            subinteractions_state = TIMER;
+                        }
+                        break;
+                    case TIMER:
+                        if (interactions_timer_on){
+                            long delta = millis() - interactions_start_time;
 
-                // long delta_thermo = millis() - interactions_start_time;
-                // switch (subinteractions_state) {
-                //     case GETTHERMO:
-                //         ThermoInit();
-                //         startInteractionsTimer(1000);
-                //         subinteractions_state = TIMER;
-                //         break;
-                //     case TIMER:
-                //         if (interactions_timer_on){
-                //             if (delta_thermo < interactions_timer_duration){
-                //                 int temp = ThermoReading();
-                //                 char msg[10];
-                //                 snprintf(msg, sizeof(msg), "temperature %d", temp);
-                //                 Serial.println(temp);
-                //                 LCD(msg, "", "", "");
-                //                 interactions_timer_on = false;
-                //             }
-                //         } else {
-                //             interactions_timer_on = false;
-                //             if (thermo_readings < 10) {
-                //                 subinteractions_state = GETTHERMO;
-                //                 thermo_readings++;
-                //             } else {
-                //                 state = CARDIAC;
-                //                 startInteractionsTimer(10000);
-                //                 LCD("Placez votre", "doigt sur le", "capteur", "cardiaque");
-                //             }
-                //         }
-                //         break;
-                // }
+                            if (delta > interactions_timer_duration){
+                                n_bpm = 0;
+                                tot_bpm = 0;
+                                state = CARDIAC;
+                                subinteractions_state = GETCARDIAC;
+                                cardiacInit();
+                                LCD("Placez votre", "doigt sur le", "capteur", "cardiaque");
+                                startInteractionsTimer(15000);
+                            }
+                        }
+                        break;
+                    }
                 }
                 break;
             case CARDIAC:
             {
-                if (interactions_timer_on) {
-                    int current_bpm = getCardiac();
-                    if (current_bpm != 0) {
-                        tot_bpm += current_bpm;
-                        n_bpm += 1;
-                        char msg[10];
-                        snprintf(msg, sizeof(msg), "actuel: %d", current_bpm);
-                        LCD("Rythme cardiaque", msg, "", "");
-                    }
+                switch (subinteractions_state) {
+                    case GETCARDIAC:
+                        if (interactions_timer_on) {
+                            int current_bpm = getCardiac();
+                            if (current_bpm != 0) {
+                                tot_bpm += current_bpm;
+                                n_bpm += 1;
+                                char msg[18];
+                                snprintf(msg, sizeof(msg), "actuel: %d", current_bpm);
+                                LCD("Rythme cardiaque", msg, "", "");
+                            }
 
-                    if (n_bpm == 5 || millis() - interactions_start_time > interactions_timer_duration) {
-                        if (n_bpm == 0) {
-                            bpm = 60 + (millis() % 40);
+                            if (n_bpm == 5 || millis() - interactions_start_time > interactions_timer_duration) {
+                                if (n_bpm == 0) {
+                                    bpm = 60 + (millis() % 40);
+                                } else {
+                                    bpm = tot_bpm / n_bpm;
+                                }
+                                interactions_timer_on = false;
+                            }
                         } else {
-                            bpm = tot_bpm / n_bpm;
+                            char msg[18];
+                            snprintf(msg, sizeof(msg), "moyen: %d", bpm);
+                            LCD("Rythme cardiaque", msg, "", "");
+                            startInteractionsTimer();
+                            subinteractions_state = TIMER;
                         }
-                        interactions_timer_on = false;
-                    }
-                } else {
-                    char msg[10];
-                    snprintf(msg, sizeof(msg), "moyen: %d", bpm);
-                    LCD("Rythme cardiaque", msg, "", "");
-                    tourner(180, 0.3);
-                    state = TOURNER;
+                        break;
+                    case TIMER:
+                        if (interactions_timer_on){
+                            long delta = millis() - interactions_start_time;
+
+                            if (delta > interactions_timer_duration){
+                                interactions_timer_on = false;
+                                LCD("", "", "", "");
+                                tourner(180, 0.3);
+                                state = TOURNER;
+                            }
+                        }
+                        break;
                 }
+
             }
             break;
 
