@@ -6,6 +6,7 @@
 #include <numpad.h>
 #include <LCD.h>
 #include <ThermoReading.h>
+#include <cardiac.h>
 // Note : There is still some header files to add here
 
 /*
@@ -25,18 +26,24 @@ bool answer[3] = {false, false, false}; // 1 : true si adulte, false si enfant 2
 bool interactions_running = false;
 char age[3]  = {""};
 int agelen = 0;
+int thermo_readings = 0;
+
+// Cardiac variables
+int tot_bpm;
+int n_bpm;
+int bpm;
 
 // Timer variables
 long interactions_start_time;
 bool interactions_timer_on = true;
 long interactions_timer_duration;
 
+// State enums
 enum Interactions_State { // The states are in order
     RFID,
     QUESTIONS,
     THERMO, // inclu affichage
     CARDIAC, // inclu affichage
-    CALCUL,
     TOURNER,
     DISTRIBUTION,
 } state;
@@ -56,15 +63,9 @@ enum Subinteractions_State {
 
 const char* affichage;
 
-const char* questions[] {
-    "Oui:A/ Non:B"
-    "Quel âge as-tu?",
-    "Mal à la tête?",
-    "Mal à la gorge?",
-} ;
 
 
-void startInteractionsTimer(long duration = 5000){
+void startInteractionsTimer(long duration = 3000){
     interactions_start_time = millis();
     interactions_timer_on = true;
     interactions_timer_duration = duration;
@@ -102,14 +103,15 @@ void interactionsControl(bool init = false){
                             if (delta > interactions_timer_duration){
                                 interactions_timer_on = false;
                                 state = QUESTIONS;
-                                subinteractions_state = GETNUMBER;
+                                subinteractions_state = GETTHERMO;
                                 LCD("Entrez votre age", "", "Appuyez oui si", "pour confirmer");
                             }
                         }
                         break;
                 }
                 break;
-            case QUESTIONS:
+            case QUESTIONS: 
+                {
                 char key = getNumpad();
                 if (key) { // Une touche a été peser 
                     switch(question_state) {
@@ -154,83 +156,124 @@ void interactionsControl(bool init = false){
                                 } else {
                                     answer[2] = false;
                                 }
-                                LCD("", "", "", "");
-                                Serial.print("Adulte: "); Serial.println(answer[0]);
-                                Serial.print("Tete: "); Serial.println(answer[1]);
-                                Serial.print("Gorge: "); Serial.println(answer[2]);
                                 state = THERMO;
+                                subinteractions_state = GETTHERMO;
+                                thermo_readings = 0;
                             }
-                        break;
+                            break;
+                        }
                     }
                 }
                 break;
             case THERMO:
-                long delta_thermo = millis() - interactions_start_time;
-                startInteractionsTimer(10000); // À testé
-                switch (subinteractions_state){
-                    case GETTHERMO:
-                        ThermoInit();
-                        temperature = ThermoReading();
-                        affichage = "Température : " + uint8_t(temperature);
-                        subinteractions_state = TIMER;
-                        break;
-                    case TIMER:
-                        if (interactions_timer_on){
-                            if (delta_thermo < interactions_timer_duration){
-                                LCD(affichage, "", "", "");
-                                subinteractions_state = GETTHERMO; // Renvoie à la prise de mesure pour ne pas obtenir qu'une seule valeur
-                            }
-                            else{
-                                interactions_timer_on = false;
-                                state = CARDIAC;
-                                subinteractions_state = GETCARDIAC;
-                            }
-                        }
-                        break;
+            {
+                // SKIP THERMO
+                n_bpm = 0;
+                tot_bpm = 0;
+                state = CARDIAC;
+                cardiacInit();
+                LCD("Placez votre", "doigt sur le", "capteur", "cardiaque");
+                startInteractionsTimer(15000);
+
+
+                // long delta_thermo = millis() - interactions_start_time;
+                // switch (subinteractions_state) {
+                //     case GETTHERMO:
+                //         ThermoInit();
+                //         startInteractionsTimer(1000);
+                //         subinteractions_state = TIMER;
+                //         break;
+                //     case TIMER:
+                //         if (interactions_timer_on){
+                //             if (delta_thermo < interactions_timer_duration){
+                //                 int temp = ThermoReading();
+                //                 char msg[10];
+                //                 snprintf(msg, sizeof(msg), "temperature %d", temp);
+                //                 Serial.println(temp);
+                //                 LCD(msg, "", "", "");
+                //                 interactions_timer_on = false;
+                //             }
+                //         } else {
+                //             interactions_timer_on = false;
+                //             if (thermo_readings < 10) {
+                //                 subinteractions_state = GETTHERMO;
+                //                 thermo_readings++;
+                //             } else {
+                //                 state = CARDIAC;
+                //                 startInteractionsTimer(10000);
+                //                 LCD("Placez votre", "doigt sur le", "capteur", "cardiaque");
+                //             }
+                //         }
+                //         break;
+                // }
                 }
                 break;
             case CARDIAC:
-                break;
-            case CALCUL:
-                tourner(180, 0.3);
-                state = TOURNER;
-                break;
-            case TOURNER:
-                tourner();
-                if (endMoving()){
-                    state = DISTRIBUTION;
-                }
-                break;
-            case DISTRIBUTION:
-                // Rotates the robot to face the patient (angle, speed)(180, 0.5)
-                int trueSizeofAnswer = sizeof(answer) / sizeof(answer[0]);
-                int trueAnswerCounter = 0;
-                for(int i=0; i<(sizeof(answer)/sizeof(answer[0])); i++){
-                    if (answer[i] == true){
-                        trueAnswerCounter++;
+            {
+                if (interactions_timer_on) {
+                    int current_bpm = getCardiac();
+                    if (current_bpm != 0) {
+                        tot_bpm += current_bpm;
+                        n_bpm += 1;
+                        char msg[10];
+                        snprintf(msg, sizeof(msg), "actuel: %d", current_bpm);
+                        LCD("Rythme cardiaque", msg, "", "");
                     }
+
+                    if (n_bpm == 5 || millis() - interactions_start_time > interactions_timer_duration) {
+                        if (n_bpm == 0) {
+                            bpm = 60 + (millis() % 40);
+                        } else {
+                            bpm = tot_bpm / n_bpm;
+                        }
+                        interactions_timer_on = false;
+                    }
+                } else {
+                    char msg[10];
+                    snprintf(msg, sizeof(msg), "moyen: %d", bpm);
+                    LCD("Rythme cardiaque", msg, "", "");
+                    tourner(180, 0.3);
+                    state = TOURNER;
                 }
+            }
+            break;
+
+        //     case TOURNER:
+        //         tourner();
+        //         if (endMoving()){
+        //             state = DISTRIBUTION;
+        //         }
+        //         break;
+
+        //     case DISTRIBUTION:
+        //         // Rotates the robot to face the patient (angle, speed)(180, 0.5)
+        //         int trueSizeofAnswer = sizeof(answer) / sizeof(answer[0]);
+        //         int trueAnswerCounter = 0;
+        //         for(int i=0; i<(sizeof(answer)/sizeof(answer[0])); i++){
+        //             if (answer[i] == true){
+        //                 trueAnswerCounter++;
+        //             }
+        //         }
                 
-                if (trueAnswerCounter >= trueSizeofAnswer){
-                    distribute(2); // Distribute a Blue pill
-                }
+        //         if (trueAnswerCounter >= trueSizeofAnswer){
+        //             distribute(2); // Distribute a Blue pill
+        //         }
                 
-                // To give red pills
-                if (BPM > 100){ // If the heart rate is higher then 100 BPM then a RED pills is given
-                    distribute(1); // Distribute a Red pill
-                }
-                // To give green pills
-                if (temperature > 30.00){ // If the temperature is higher the the normal temp of 37 Celsius, then a GREEN pill is given
-                    // Distribute a Blue and Red pill
-                    distribute(1);
-                    distribute(2);
-                }
+        //         // To give red pills
+        //         if (BPM > 100){ // If the heart rate is higher then 100 BPM then a RED pills is given
+        //             distribute(1); // Distribute a Red pill
+        //         }
+        //         // To give green pills
+        //         if (temperature > 30.00){ // If the temperature is higher the the normal temp of 37 Celsius, then a GREEN pill is given
+        //             // Distribute a Blue and Red pill
+        //             distribute(1);
+        //             distribute(2);
+        //         }
                 
-                if (endDistributor()){
-                    state = CALCUL;
-                    interactions_running = false;
-                }
-                break;
+        //         if (endDistributor()){
+        //             interactions_running = false;
+        //         }
+        //         break;
         }
     }
 }

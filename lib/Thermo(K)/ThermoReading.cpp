@@ -18,5 +18,5 @@ float ThermoReading(){
     float valueTemp;
     Serial.println(sensors.getTempCByIndex(0));
     valueTemp=sensors.getTempCByIndex(0);
-    return valueTemp;
+    return valueTemp; 
 }

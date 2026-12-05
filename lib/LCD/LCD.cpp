@@ -3,8 +3,8 @@
 
 // Broches utilisés pour les fonctions du LCD
 // Broche 1 = GND / 2 = 5V / 3(VE) = GND / 4(RW) = GND
-const int PIN_RS = 11;
-const int PIN_E  = 12;
+const int PIN_RS = 6;
+const int PIN_E  = 7;
 const int PIN_D4 = 5;
 const int PIN_D5 = 4;
 const int PIN_D6 = 3;
