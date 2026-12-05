@@ -71,11 +71,11 @@ void startInteractionsTimer(long duration = 5000){
 void interactionsControl(bool init = false){
     if (init){
         memset(age, 0 , 3);
-        state = QUESTIONS;
+        state = RFID;
         question_state = AGE;
         subinteractions_state = GETNUMBER;
         interactions_running = true;
-        LCD("Entrez votre age", "", "Appuyez oui si", "pour confirmer");
+        LCD("Bonjour!", "presenter votre", "bracelet sur", "le lecteur RFID");
     }
 
     if (interactions_running){
@@ -83,24 +83,25 @@ void interactionsControl(bool init = false){
             case RFID:
                 switch (subinteractions_state){
                     case GETNUMBER:
-                        if (cardPresent()){
-                            ID = ReadRFID();
-                            affichage = "Salut patient " + ID;
+                        // if (cardPresent()){
+                        if (true) {
+                            ID = 1;
+                            char msg[10];
+                            snprintf(msg, sizeof(msg), "numero %d", ID);
+                            LCD("Bonjour patient", msg, "", "");
+                            startInteractionsTimer();
                             subinteractions_state = TIMER;
-                        }
+                        } 
                         break;
                     case TIMER:
-                        startInteractionsTimer();
                         if (interactions_timer_on){
                             long delta = millis() - interactions_start_time;
 
-                            if (delta < interactions_timer_duration){
-                                LCD(affichage, "", "", questions[0]);
-                            }
-                            else{
+                            if (delta > interactions_timer_duration){
                                 interactions_timer_on = false;
                                 state = QUESTIONS;
                                 subinteractions_state = GETNUMBER;
+                                LCD("Entrez votre age", "", "Appuyez oui si", "pour confirmer");
                             }
                         }
                         break;
