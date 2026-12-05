@@ -5,6 +5,7 @@
 #include <Distributor.h>
 #include <numpad.h>
 #include <LCD.h>
+#include <ThermoReading.h>
 // Note : There is still some header files to add here
 
 /*
@@ -19,7 +20,7 @@
 // Variables :
 int ID = 0;
 int BPM = 0; // Beats per minute
-float temperature = 0; // In Celsius ?
+float temperature = 0; // In Celsius 
 bool answer[3] = {false, false, false}; // 1 : true si adulte, false si enfant 2 : tete, 3 : gorge
 bool interactions_running = false;
 char age[3]  = {""};
@@ -49,6 +50,7 @@ enum Question_State {
 enum Subinteractions_State {
     GETNUMBER,
     GETTHERMO,
+    GETCARDIAC,
     TIMER,
 } subinteractions_state;
 
@@ -95,7 +97,7 @@ void interactionsControl(bool init = false){
                             long delta = millis() - interactions_start_time;
 
                             if (delta < interactions_timer_duration){
-                                LCD(affichage, "", "", questions[0]);
+                                LCD(affichage, "", "", "");
                             }
                             else{
                                 interactions_timer_on = false;
@@ -161,13 +163,28 @@ void interactionsControl(bool init = false){
                     }
                 }
                 break;
-
             case THERMO:
-                switch (subinteractions_state)
-                {
+                long delta_thermo = millis() - interactions_start_time;
+                startInteractionsTimer(10000); // À testé
+                switch (subinteractions_state){
                     case GETTHERMO:
+                        ThermoInit();
+                        temperature = ThermoReading();
+                        affichage = "Température : " + uint8_t(temperature);
+                        subinteractions_state = TIMER;
                         break;
                     case TIMER:
+                        if (interactions_timer_on){
+                            if (delta_thermo < interactions_timer_duration){
+                                LCD(affichage, "", "", "");
+                                subinteractions_state = GETTHERMO; // Renvoie à la prise de mesure pour ne pas obtenir qu'une seule valeur
+                            }
+                            else{
+                                interactions_timer_on = false;
+                                state = CARDIAC;
+                                subinteractions_state = GETCARDIAC;
+                            }
+                        }
                         break;
                 }
                 break;
