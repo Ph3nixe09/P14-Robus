@@ -26,9 +26,9 @@ char age[3]  = {""};
 int agelen = 0;
 
 // Cardiac variables
-float tot_temp;
-float n_temp;
-float temp;
+int tot_temp;
+int n_temp;
+int temp;
 
 // Cardiac variables
 int tot_bpm;
