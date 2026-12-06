@@ -290,9 +290,8 @@ void interactionsControl(bool init = false){
                     distribute(1); // Distribute a Red pill
                 }
                 // To give green pills
-                if (temp > 30.00){ // If the temperature is higher the the normal temp of 37 Celsius, then a GREEN pill is given
+                if (temp > 23.00){ // If the temperature is higher the the normal temp of 37 Celsius, then a GREEN pill is given
                     // Distribute a Blue and Red pill
-                    distribute(1);
                     distribute(2);
                 }
                 
