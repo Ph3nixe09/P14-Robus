@@ -5,6 +5,10 @@
 #include <LED.h>
 #include <rfid2.h>
 #include <InfraReceiv.h>
+#include <Servo.h>
+
+const int PIN_SERVO = 12; // Broche du fil jaune (Signal)
+Servo servoMoteur;
 
 enum RobotState {
   WAITING_FOR_IR,
@@ -28,6 +32,7 @@ void setup() {
   drivetrainInit();
   rfidInit();
   count = 0;
+  servoMoteur.attach(PIN_SERVO);
 
   state = WAITING_FOR_IR;
   beep(3);
