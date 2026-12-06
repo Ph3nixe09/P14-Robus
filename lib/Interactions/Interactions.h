@@ -2,5 +2,5 @@
 #define INTERACTION_H
 
 void interactionsControl(bool init = false);
-bool endDistributor();
+bool interactions_running();
 #endif

@@ -79,24 +79,23 @@ void deplacement(bool init = false) {
       case TOURNER_VERS_CHAMBRE:
         tourner(0, 0);   // on continue le virage
         if (endMoving()) { 
+          interactionsControl(true);
           etat = PROGRAMME_INTERACTION; 
         }
         break;
 
  //Il faut changer du code quand le fichier interaction serait fonctionnel, enlever tourner(180, 25), car il tournera dans l'autre code
       case PROGRAMME_INTERACTION:
-        tourner(0,0);
-        if (endMoving()) {
-          interactionsControl();
-            if (endDistributor = True)  { 
-          tempsDebut = millis();
-          etat = ATTENTE;
-        } } 
+        interactionsControl();
+          if (interactions_running == false)  { 
+            tempsDebut = millis();
+            etat = ATTENTE;
+        } 
         break;
 
      case ATTENTE:
       if (millis() - tempsDebut >= 1000) {
-        tourner(coteChambre * 90 *, 0.15);
+        tourner(coteChambre * 90, 0.15);
         etat = TOURNER_VERS_MILIEU;
        } 
         break;
