@@ -169,7 +169,7 @@ bool detectWallRight() {
 bool getLineLeft() {
   int read = analogRead(U1_PIN);
   //Serial.println(read);
-  if (read >= 600){ //seuil pour local 4ieme : 800
+  if (read >= 700){ //seuil pour local 4ieme : 800
     return true;}
   else {
     return false;}
@@ -196,7 +196,7 @@ bool getLineRight() {
 bool getLineLeft_L() {
   int read = analogRead(U1_Left_PIN);
   //Serial.println(read);
-  if (read >= 600){//seuil pour local 4ieme : 800
+  if (read >= 800){//seuil pour local 4ieme : 800
     return true;}
   else {
     return false;}
@@ -205,7 +205,7 @@ bool getLineLeft_L() {
 bool getLineMid_L() {
   int read = analogRead(U2_Left_PIN);
   //Serial.println(read);
-  if (read >= 600){//seuil pour local 4ieme : 820
+  if (read >= 700){//seuil pour local 4ieme : 820
     return true;}
   else {
     return false;}
@@ -214,7 +214,7 @@ bool getLineMid_L() {
 bool getLineRight_L() {
   int read = analogRead(U3_Left_PIN);
   //Serial.println(read);
-  if (read >= 600){//seuil pour local 4ieme : 800
+  if (read >= 700){//seuil pour local 4ieme : 800
     return true;}
   else {
     return false;}
@@ -242,7 +242,7 @@ bool getLineMid_R() {
 bool getLineRight_R() {
   int read = analogRead(U3_Right_PIN);
   //Serial.println(read);
-  if (read >= 380){//seuil pour local 4ieme : 570
+  if (read >= 400){//seuil pour local 4ieme : 570
     return true;}
   else {
     return false;}
