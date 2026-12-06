@@ -1,6 +1,6 @@
-#ifndef Interactions_h
-#define Interactions_h
+#ifndef INTERACTION_H
+#define INTERACTION_H
 
-void dataExtractionOrganiser();
-
+void interactionsControl(bool init = false);
+bool endDistributor();
 #endif
