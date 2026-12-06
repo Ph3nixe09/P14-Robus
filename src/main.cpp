@@ -5,10 +5,7 @@
 #include <LED.h>
 #include <rfid2.h>
 #include <InfraReceiv.h>
-#include <Servo.h>
-
-const int PIN_SERVO = 12; // Broche du fil jaune (Signal)
-Servo servoMoteur;
+#include <door.h>
 
 enum RobotState {
   WAITING_FOR_IR,
@@ -19,9 +16,8 @@ enum RobotState {
 int count;
 enum RobotState state;
 
-bool ir_safety = true;
+bool ir_safety = false;
 int buffer = 0;
-bool bumper_safety = false;  //True sur le final
 bool testing = true;
 
 // Fonction actionner quand le robot s'allume
@@ -31,8 +27,7 @@ void setup() {
   ledInit();
   drivetrainInit();
   rfidInit();
-  count = 0;
-  servoMoteur.attach(PIN_SERVO);
+  doorInit();
 
   state = WAITING_FOR_IR;
   beep(3);
@@ -52,19 +47,10 @@ void loop() {
       if (buffer >= 3){
         stop();
         state = WAITING_FOR_IR;
-        bumper_safety = false;  //A enlever sur le final
       }
     }
     else{
       buffer = 0;
-    }
-  }
-  if (bumper_safety){
-    if (getBumberAny()){
-      stop();
-      state = WAITING_FOR_IR;
-      bumper_safety = false;  //Pour pas arreter direct (a enlever sur le final)
-      delay(200);  //Pour pas activer le test direct (a enlever sur le final)
     }
   }
 
@@ -73,15 +59,15 @@ void loop() {
       if (getBumberRear() && testing) { // POUR TESTER
         state = TEST_COMMAND;
         delay(500);  //Pour pas activer le bumper_safety (a enlever sur le final)
-        bumper_safety = true;  //Pour pas activer le bumper_safety (a enlever sur le final)
-        driveDistance(100);
+
       }
       break;
     
     case TEST_COMMAND:
-      driveDistance();
-      if (endMoving()){
+      doorOpen();
+      if (endDoor()){
         state = WAITING_FOR_IR;
+        doorOff();
       }
       break;
   }
