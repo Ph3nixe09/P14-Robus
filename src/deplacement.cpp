@@ -2,7 +2,7 @@
 #include <LibRobus.h>
 #include <Drivetrain.h>
 #include <DriveCommands.h>   
-// #include <Interactions.h>
+#include <Interactions.h>
 
 const unsigned long DUREE_RETOUR_MS = 9000;
 int nbChambre = 0;
@@ -87,14 +87,16 @@ void deplacement(bool init = false) {
       case PROGRAMME_INTERACTION:
         tourner(0,0);
         if (endMoving()) {
+          interactionsControl();
+            if (endDistributor = True)  { 
           tempsDebut = millis();
           etat = ATTENTE;
-        } 
+        } } 
         break;
 
      case ATTENTE:
       if (millis() - tempsDebut >= 1000) {
-        tourner(coteChambre * 90 * -1, 0.15);
+        tourner(coteChambre * 90 *, 0.15);
         etat = TOURNER_VERS_MILIEU;
        } 
         break;
