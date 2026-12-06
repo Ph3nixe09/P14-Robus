@@ -266,7 +266,7 @@ void interactionsControl(bool init = false){
             }
             break;
             case TOURNER:
-                tourner();
+                tourner(180, 0.2);
                 if (endMoving()){
                     state = DISTRIBUTION;
                 }
