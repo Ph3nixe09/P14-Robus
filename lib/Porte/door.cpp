@@ -1,7 +1,7 @@
 #include <LibRobus.h>
 #include <Arduino.h>
 
-const int PIN_SERVO = 12; // Broche du fil jaune (Signal)
+const int PIN_SERVO = 13; // Broche du fil jaune (Signal)
 MegaServo servoMoteur;
 
 const uint8_t OUVERT_D = 30;
