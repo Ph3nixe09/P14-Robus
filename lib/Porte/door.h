@@ -19,4 +19,7 @@ void doorOff();
 // Retourne true lorsque le mouvement de la porte est terminé
 bool endDoor();
 
+// Retourne true lorsque le mouvement de la porte est terminé
+void door(int action = 0);
+
 #endif

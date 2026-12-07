@@ -2,7 +2,6 @@
 #include <Arduino.h>
 #include <Drivetrain.h>
 #include <DriveCommands.h>
-#include <LED.h>
 #include <rfid2.h>
 #include <InfraReceiv.h>
 #include <door.h>
@@ -11,6 +10,7 @@ enum RobotState {
   WAITING_FOR_IR,
   TEST_COMMAND,
   FOLLOWING_LINE,
+  WAIT
 };
 
 int count;
@@ -24,7 +24,6 @@ bool testing = true;
 void setup() { 
   Serial.begin(9600);
   BoardInit();
-  ledInit();
   drivetrainInit();
   rfidInit();
   doorInit();
@@ -56,20 +55,33 @@ void loop() {
 
   switch (state) {
     case WAITING_FOR_IR:
-      if (getBumberRear() && testing) { // POUR TESTER
+      if (testing) { // POUR TESTER
         state = TEST_COMMAND;
-        delay(500);  //Pour pas activer le bumper_safety (a enlever sur le final)
+        door(1);
 
       }
       break;
     
     case TEST_COMMAND:
-      doorOpen();
+      door();
       if (endDoor()){
-        state = WAITING_FOR_IR;
+        state = FOLLOWING_LINE;
+        doorOff();
+        delay(5000);
+        door(2);
+      }
+      break;
+      
+    case FOLLOWING_LINE:
+      door();
+      if (endDoor()){
+        state = FOLLOWING_LINE;
         doorOff();
       }
       break;
+    
+    case WAIT:
+    break;
   }
   delay(20); // clock de la boucle
 }
