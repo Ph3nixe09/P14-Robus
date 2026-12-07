@@ -14,6 +14,7 @@ void loop() {
   char key = getNumpad();
   
   if (key) { // Une touche a été peser 
+    Serial.println(key);
     if (key) { // Une touche a été peser 
       if (isdigit(key)) {
       if (agelen == 0) {

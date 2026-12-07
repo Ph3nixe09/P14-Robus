@@ -107,7 +107,7 @@ void interactionsControl(bool init = false){
                                 interactions_timer_on = false;
                                 state = QUESTIONS;
                                 subinteractions_state = GETTHERMO;
-                                LCD("Entrez votre age", "", "Appuyez oui si", "pour confirmer");
+                                LCD("Entrez votre age", "", "Appuyez oui", "pour confirmer");
                             }
                         }
                         break;

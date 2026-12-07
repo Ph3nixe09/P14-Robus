@@ -11,10 +11,10 @@ char hexaKeys[ROWS][COLS] = {
   {'A', '0', 'B', 'C'}
 };
 
-// byte rowPins[ROWS] = {9, 8, 7, 6};  
-// byte colPins[COLS] = {5, 4, 3, 2}; 
-byte rowPins[ROWS] = {30, 32, 34, 36};  
-byte colPins[COLS] = {22, 24, 26, 28}; 
+byte rowPins[ROWS] = {9, 8, 7, 6};  
+byte colPins[COLS] = {5, 4, 3, 2}; 
+// byte rowPins[ROWS] = {30, 32, 34, 36};  
+// byte colPins[COLS] = {22, 24, 26, 28}; 
 
 Keypad customKeypad = Keypad(makeKeymap(hexaKeys), rowPins, colPins, ROWS, COLS); 
 
