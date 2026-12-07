@@ -5,7 +5,7 @@
 #include <SPI.h>
 
 const int SS_PIN=53; 
-const int RST_PIN=9;
+const int RST_PIN=10;
 // SCK	D52
 // MOSI	D51
 // MISO	D50
