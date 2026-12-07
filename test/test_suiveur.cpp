@@ -7,9 +7,9 @@ void setup() {
 }
 
 void loop() {
-  Serial.print("Gauche_L (A8, seuil 700): ");
-  Serial.print(analogRead(A1 ));
-  Serial.print("    Droite_R (A0, seuil 700): ");
-  Serial.println(analogRead(A8));
-  delay(300);
+  Serial.println("Gauche_L (A10, seuil 700): ");
+  Serial.println(analogRead(A12 ));
+  Serial.println("Droite_R (A11, seuil 700): ");
+  Serial.println(analogRead(A11 ));
+  delay(1000);
 }

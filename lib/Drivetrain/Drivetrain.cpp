@@ -8,17 +8,17 @@ int last_right = 0;
 // Pins
 extern const int GREEN_DETECT_PIN = 48;
 extern const int RED_DETECT_PIN = 49;
-extern const int U1_PIN = A5;//A3  
-extern const int U2_PIN = A4;//A4 
-extern const int U3_PIN = A3;//A5 
+extern const int U1_PIN = A7;//A7  
+extern const int U2_PIN = A8;//A8 
+extern const int U3_PIN = A9;//A9 
 
-const int U1_Left_PIN = A8;//A0
-const int U2_Left_PIN = A7;//A1
-const int U3_Left_PIN = A6;//A2
+const int U1_Left_PIN = A4;//A4
+const int U2_Left_PIN = A5;//A5
+const int U3_Left_PIN = A6;//A6
 
-const int U1_Right_PIN = A2;//A6
-const int U2_Right_PIN = A1;//A7
-const int U3_Right_PIN = A0;//A8
+const int U1_Right_PIN = A10;//A10
+const int U2_Right_PIN = A11;//A11
+const int U3_Right_PIN = A12;//A12
 //U1 = fil vert
 //U2 = fil blanc
 //U3 = fil gris 
@@ -178,7 +178,7 @@ bool getLineRight() {
 bool getLineMid() {
   int read = analogRead(U2_PIN);
   //Serial.println(read);
-  if (read >= 750){//seuil pour local 4ieme : 850
+  if (read >= 600){//seuil pour local 4ieme : 850
     return true;}
   else {
     return false;}
@@ -187,7 +187,7 @@ bool getLineMid() {
 bool getLineLeft() {
   int read = analogRead(U3_PIN);
   //Serial.println(read);
-  if (read >= 700){ //seuil pour local 4ieme : 850
+  if (read >= 750){ //seuil pour local 4ieme : 850
     return true;}
   else {
     return false;}
@@ -196,7 +196,7 @@ bool getLineLeft() {
 bool getLineRight_R() {
   int read = analogRead(U1_Left_PIN);
   //Serial.println(read);
-  if (read >= 600){//seuil pour local 4ieme : 800
+  if (read >= 700){//seuil pour local 4ieme : 800
     return true;}
   else {
     return false;}
@@ -205,7 +205,7 @@ bool getLineRight_R() {
 bool getLineMid_R() {
   int read = analogRead(U2_Left_PIN);
   //Serial.println(read);
-  if (read >= 435){//seuil pour local 4ieme : 820
+  if (read >= 635){//seuil pour local 4ieme : 820
     return true;}
   else {
     return false;}
@@ -214,7 +214,7 @@ bool getLineMid_R() {
 bool getLineLeft_R() {
   int read = analogRead(U3_Left_PIN);
   //Serial.println(read);
-  if (read >= 700){//seuil pour local 4ieme : 800
+  if (read >= 650){//seuil pour local 4ieme : 800
     return true;}
   else {
     return false;}
@@ -242,7 +242,7 @@ bool getLineMid_L() {
 bool getLineLeft_L() {
   int read = analogRead(U3_Right_PIN);
   //Serial.println(read);
-  if (read >= 700){//seuil pour local 4ieme : 570
+  if (read >= 730){//seuil pour local 4ieme : 570
     return true;}
   else {
     return false;}

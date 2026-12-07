@@ -4,7 +4,7 @@
 #include <DriveCommands.h>   
 // #include <Interactions.h>
 
-const unsigned long DUREE_RETOUR_MS = 9000;
+const unsigned long DUREE_RETOUR_MS = 9700;
 int nbChambre = 0;
 int coteChambre = 0;   // -1 = gauche, +1 = droite
 bool stepdeplacement;
@@ -60,17 +60,17 @@ void deplacement(bool init = false) {
           if (getLineRight_R()) {
             coteChambre = 1;
           }
-          driveDistance(19, 0.15);   // on lance l'avance jusqu'au centre de l'intersection
+          driveDistance(17, 0.15);   // on lance l'avance jusqu'au centre de l'intersection
           etat = AVANCER_INTERSECTION;
         }
         else {
-          followLine(0.15);
+          followLine(0.20);
         }
         break;
       case AVANCER_INTERSECTION:
         driveDistance(0, 0.15);   // on continue l'avance
         if (endMoving()) {
-          tourner(coteChambre * 90 * -1, 0.15);   // on lance le virage
+          tourner(coteChambre * 90, 0.15);   // on lance le virage
           etat = TOURNER_VERS_CHAMBRE;
         }
         break;
@@ -93,7 +93,7 @@ void deplacement(bool init = false) {
 
      case ATTENTE:
       if (millis() - tempsDebut >= 1000) {
-        tourner(coteChambre * 90, 0.15);
+        tourner(coteChambre * 90 * -1, 0.15);
         etat = TOURNER_VERS_MILIEU;
        } 
         break;
