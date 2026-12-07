@@ -166,10 +166,10 @@ bool detectWallRight() {
 //les fonctions retournent true si une ligne noir est détectée
 
 //CENTRAL LINE FOLLOWER
-bool getLineLeft() {
+bool getLineRight() {
   int read = analogRead(U1_PIN);
   //Serial.println(read);
-  if (read >= 700){ //seuil pour local 4ieme : 800
+  if (read >= 750){ //seuil pour local 4ieme : 800
     return true;}
   else {
     return false;}
@@ -184,10 +184,10 @@ bool getLineMid() {
     return false;}
 }
 
-bool getLineRight() {
+bool getLineLeft() {
   int read = analogRead(U3_PIN);
   //Serial.println(read);
-  if (read >= 600){ //seuil pour local 4ieme : 850
+  if (read >= 700){ //seuil pour local 4ieme : 850
     return true;}
   else {
     return false;}
@@ -196,7 +196,7 @@ bool getLineRight() {
 bool getLineRight_R() {
   int read = analogRead(U1_Left_PIN);
   //Serial.println(read);
-  if (read >= 650){//seuil pour local 4ieme : 800
+  if (read >= 600){//seuil pour local 4ieme : 800
     return true;}
   else {
     return false;}
@@ -205,7 +205,7 @@ bool getLineRight_R() {
 bool getLineMid_R() {
   int read = analogRead(U2_Left_PIN);
   //Serial.println(read);
-  if (read >= 600){//seuil pour local 4ieme : 820
+  if (read >= 435){//seuil pour local 4ieme : 820
     return true;}
   else {
     return false;}
@@ -221,28 +221,28 @@ bool getLineLeft_R() {
 }
 
 //RIGHT LINE FOLLOWER
-bool getLineLeft_R() {
+bool getLineRight_L() {
   int read = analogRead(U1_Right_PIN);
   //Serial.println(read);
-  if (read >= 700){//seuil pour local 4ieme : 800
+  if (read >= 800){//seuil pour local 4ieme : 800
     return true;}
   else {
     return false;}
 }
 
-bool getLineMid_R() {
+bool getLineMid_L() {
   int read = analogRead(U2_Right_PIN);
   //Serial.println(read);
-  if (read >= 700){//seuil pour local 4ieme : 450
+  if (read >= 800){//seuil pour local 4ieme : 450
     return true;}
   else {
     return false;}
 }
 
-bool getLineRight_R() {
+bool getLineLeft_L() {
   int read = analogRead(U3_Right_PIN);
   //Serial.println(read);
-  if (read >= 600){//seuil pour local 4ieme : 570
+  if (read >= 700){//seuil pour local 4ieme : 570
     return true;}
   else {
     return false;}

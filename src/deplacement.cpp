@@ -158,7 +158,7 @@ void setup() {
 
 
 void loop() {
-  if (getBumberFront()) {      // bumper arrière : démarre le parcours
+  if (getBumberRear()) {      // bumper arrière : démarre le parcours
     deplacement(true);
   }
   if (getBumberLeft()) {     // bumper avant : arrêt d'urgence
