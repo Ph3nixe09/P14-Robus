@@ -2,13 +2,12 @@
 #include <LibRobus.h>
 #include <Drivetrain.h>
 #include <DriveCommands.h>   
-#include <Interactions.h>
+// #include <Interactions.h>
 
 const unsigned long DUREE_RETOUR_MS = 9000;
 int nbChambre = 0;
 int coteChambre = 0;   // -1 = gauche, +1 = droite
 bool stepdeplacement;
-void dataExtractionOrganiser();   
 unsigned long tempsDebut = 0;
 extern float I;
 extern float last_time;
@@ -71,7 +70,7 @@ void deplacement(bool init = false) {
       case AVANCER_INTERSECTION:
         driveDistance(0, 0.15);   // on continue l'avance
         if (endMoving()) {
-          tourner(coteChambre * 90, 0.15);   // on lance le virage
+          tourner(coteChambre * 90 * -1, 0.15);   // on lance le virage
           etat = TOURNER_VERS_CHAMBRE;
         }
         break;
@@ -79,17 +78,16 @@ void deplacement(bool init = false) {
       case TOURNER_VERS_CHAMBRE:
         tourner(0, 0);   // on continue le virage
         if (endMoving()) { 
-          interactionsControl(true);
           etat = PROGRAMME_INTERACTION; 
         }
         break;
 
  //Il faut changer du code quand le fichier interaction serait fonctionnel, enlever tourner(180, 25), car il tournera dans l'autre code
       case PROGRAMME_INTERACTION:
-        interactionsControl();
-          if (interactions_running == false)  { 
-            tempsDebut = millis();
-            etat = ATTENTE;
+        tourner(0,0);
+        if (endMoving()) {
+          tempsDebut = millis();
+          etat = ATTENTE;
         } 
         break;
 
