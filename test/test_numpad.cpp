@@ -1,6 +1,8 @@
 #include <Arduino.h>
 #include <numpad.h>
 #include <LCD.h>
+#include <Drivetrain.h>
+
 
 char age[3];
 int agelen = 0;
@@ -8,6 +10,7 @@ int agelen = 0;
 void setup(){
   Serial.begin(9600);
   startLCD();
+  drivetrainInit();
 }
 
 void loop() {
