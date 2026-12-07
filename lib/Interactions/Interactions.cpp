@@ -89,9 +89,8 @@ void interactionsControl(bool init = false){
             case RFID:
                 switch (subinteractions_state){
                     case GETNUMBER:
-                        // if (cardPresent()){
-                        if (true) {
-                            ID = 1;
+                        if (cardPresent()) {
+                            ID = ReadRFID();
                             char msg[10];
                             snprintf(msg, sizeof(msg), "numero %d", ID);
                             LCD("Bonjour patient", msg, "", "");
