@@ -12,9 +12,11 @@ void setup(){
 }
   
 void loop(){
-  if (i == 0) {
-    interactionsControl(true);
-    i = 1;
-  }
-  interactionsControl();
+  LCD("BALLS", "", "", "");
+  delay(1000);
+  // if (i == 0) {
+  //   interactionsControl(true);
+  //   i = 1;
+  // }
+  // interactionsControl();
 }

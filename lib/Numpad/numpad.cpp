@@ -11,8 +11,8 @@ char hexaKeys[ROWS][COLS] = {
   {'A', '0', 'B', 'C'}
 };
 
-byte rowPins[ROWS] = {9, 8, 7, 6};  
-byte colPins[COLS] = {5, 4, 3, 2}; 
+byte rowPins[ROWS] = {47, 46, 45, 44};  
+byte colPins[COLS] = {29, 28, 27, 26}; 
 // byte rowPins[ROWS] = {30, 32, 34, 36};  
 // byte colPins[COLS] = {22, 24, 26, 28}; 
 
