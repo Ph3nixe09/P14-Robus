@@ -49,7 +49,7 @@ void deplacement(bool init = false) {
     
       case LIGNE_MILIEU:
         if (nbChambre >= 5) {
-          tourner(182, 0.15);
+          tourner(180, 0.15);
           tempsDebut = millis(); 
           etat = DEMI_TOUR_FINAL;
         }
@@ -78,7 +78,6 @@ void deplacement(bool init = false) {
 
       case TOURNER_VERS_CHAMBRE:
         tourner(0, 0);   // on continue le virage
-
         if (endMoving()) { 
           tempsDebut = millis();
           etat = AVANCER_INTERACTION;
@@ -86,7 +85,7 @@ void deplacement(bool init = false) {
         break;
 
       case AVANCER_INTERACTION:
-          if (millis() - tempsDebut >= 2800) {
+          if (millis() - tempsDebut >= 2750) {
           stop();
           interactionsControl(true);
           etat = PROGRAMME_INTERACTION;
@@ -107,7 +106,7 @@ void deplacement(bool init = false) {
 
 
      case RETOUR_VERS_MILIEU:
-      if (millis() - tempsDebut >= 2850) {
+      if (millis() - tempsDebut >= 2800) {
         stop();
         tourner(coteChambre * 91, 0.15);
         etat = INTERSECTION;}
@@ -138,7 +137,7 @@ void deplacement(bool init = false) {
         followLine(0.25);
         if (millis() - tempsDebut > DUREE_RETOUR_MS) {
           stop();
-          tourner(183, 0.15);
+          tourner(182, 0.15);
           etat = FIN;
         }
         break;
