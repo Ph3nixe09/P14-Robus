@@ -11,9 +11,11 @@
 
 // Skip constants :
 bool skip_all = false;
-const bool skip_questions = false;
+const bool skip_rfid = false;
+const bool skip_questions = false;  
 const bool skip_thermo = false;
 const bool skip_cardiac = false;
+const int patient_delay = 15000;
 
 // Variables :
 int ID = 0;
@@ -87,7 +89,7 @@ void interactionsControl(bool init) {
             LCD("Entrez votre age", "", "Appuyez oui", "pour confirmer");
         } else {
             state = RFID;
-            startInteractionsTimer(30000);
+            startInteractionsTimer(patient_delay);
             subinteractions_state = GETNUMBER;
             LCD("Bonjour!", "presenter votre", "bracelet sur", "le lecteur RFID");
         }
@@ -102,7 +104,7 @@ void interactionsControl(bool init) {
                 switch (subinteractions_state){
                     case GETNUMBER:
                         if (millis() - interactions_start_time >= interactions_timer_duration) {
-                            tourner(180, 0.3);
+                            tourner(180, 0.2);
                             state = TOURNER;
                             skip_all = true;
                             break;
