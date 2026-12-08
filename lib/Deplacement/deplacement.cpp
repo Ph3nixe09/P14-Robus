@@ -4,7 +4,7 @@
 #include <DriveCommands.h>   
 #include <Interactions.h>
 
-const unsigned long DUREE_RETOUR_MS = 9750;
+const unsigned long DUREE_RETOUR_MS = 9600;
 int nbChambre = 0;
 int coteChambre = 0;   // -1 = gauche, +1 = droite
 bool stepdeplacement;
@@ -49,7 +49,7 @@ void deplacement(bool init = false) {
     
       case LIGNE_MILIEU:
         if (nbChambre >= 5) {
-          tourner(180, 0.15);
+          tourner(182, 0.15);
           tempsDebut = millis(); 
           etat = DEMI_TOUR_FINAL;
         }
@@ -71,7 +71,7 @@ void deplacement(bool init = false) {
       case AVANCER_INTERSECTION:
         driveDistance(0, 0.15);   // on continue l'avance
         if (endMoving()) {
-          tourner(coteChambre * 90, 0.15);   // on lance le virage
+          tourner(coteChambre * 91, 0.15);   // on lance le virage
           etat = TOURNER_VERS_CHAMBRE;
         }
         break;
@@ -86,7 +86,7 @@ void deplacement(bool init = false) {
         break;
 
       case AVANCER_INTERACTION:
-          if (millis() - tempsDebut >= 2000) {
+          if (millis() - tempsDebut >= 2800) {
           stop();
           interactionsControl(true);
           etat = PROGRAMME_INTERACTION;
@@ -107,9 +107,9 @@ void deplacement(bool init = false) {
 
 
      case RETOUR_VERS_MILIEU:
-      if (millis() - tempsDebut >= 2000) {
+      if (millis() - tempsDebut >= 2850) {
         stop();
-        tourner(coteChambre * 90, 0.15);
+        tourner(coteChambre * 91, 0.15);
         etat = INTERSECTION;}
       else {
         followLine(0.15);
@@ -138,7 +138,7 @@ void deplacement(bool init = false) {
         followLine(0.25);
         if (millis() - tempsDebut > DUREE_RETOUR_MS) {
           stop();
-          tourner(180, 0.15);
+          tourner(183, 0.15);
           etat = FIN;
         }
         break;
