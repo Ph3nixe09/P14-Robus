@@ -24,8 +24,9 @@ enum Etat {
   AVANCER_INTERSECTION,
   TOURNER_VERS_CHAMBRE,
   PROGRAMME_INTERACTION,
-  ATTENTE,
-  TOURNER_VERS_MILIEU,
+  AVANCER_INTERACTION,
+  RETOUR_VERS_MILIEU,
+  INTERSECTION,
   DEMI_TOUR_FINAL,
   RETOUR_DEPART,
   FIN
@@ -77,33 +78,49 @@ void deplacement(bool init = false) {
 
       case TOURNER_VERS_CHAMBRE:
         tourner(0, 0);   // on continue le virage
+
         if (endMoving()) { 
-          interactionsControl(true);
-          etat = PROGRAMME_INTERACTION; 
+          tempsDebut = millis();
+          etat = AVANCER_INTERACTION;
         }
         break;
+
+      case AVANCER_INTERACTION:
+          if (millis() - tempsDebut >= 2000) {
+          stop();
+          interactionsControl(true);
+          etat = PROGRAMME_INTERACTION;
+        }
+          else {
+            followLine(0.15);  }
+        break;
+        
 
  //Il faut changer du code quand le fichier interaction serait fonctionnel, enlever tourner(180, 25), car il tournera dans l'autre code
       case PROGRAMME_INTERACTION:
         interactionsControl();
-        if (endInteractions()) {
+          if (endInteractions()) {
           tempsDebut = millis();
-          etat = ATTENTE;
+          etat = RETOUR_VERS_MILIEU;
         } 
         break;
 
-     case ATTENTE:
-      if (millis() - tempsDebut >= 1000) {
-        tourner(coteChambre * 90, 0.15);
-        etat = TOURNER_VERS_MILIEU;
-       } 
-        break;
 
-      case TOURNER_VERS_MILIEU:
-        tourner(0, 0);
+     case RETOUR_VERS_MILIEU:
+      if (millis() - tempsDebut >= 2000) {
+        stop();
+        tourner(coteChambre * 90, 0.15);
+        etat = INTERSECTION;}
+      else {
+        followLine(0.15);
+       }
+      break;
+
+      case INTERSECTION:
+        tourner(0,0);
         if (endMoving()) {
           nbChambre = nbChambre + 1;
-          resetSuiviLigne(); 
+          resetSuiviLigne();
           etat = LIGNE_MILIEU;
         }
         break;
@@ -121,21 +138,17 @@ void deplacement(bool init = false) {
         followLine(0.25);
         if (millis() - tempsDebut > DUREE_RETOUR_MS) {
           stop();
-          tourner(180, 0.15);
           etat = FIN;
         }
         break;
   
 
       case FIN:
-        tourner();
-        if (endMoving()) {
-          stop();
-          stepdeplacement = false;
-        }
+        stop();
+        stepdeplacement = false;
         break;
-      }      
-  }
+
+}      }
 }
 
 bool enddeplacement() {
