@@ -19,7 +19,7 @@ enum RobotState {
 };
 
 int count;
-enum RobotState state;
+enum RobotState robot_state;
 
 bool ir_safety = true;
 int buffer = 0;
@@ -38,18 +38,18 @@ void setup() {
   servoInit();
   doorInit();
 
-  state = IDLE;
+  robot_state = IDLE;
   beep(3);
   delay(200);  
 }
 
 // Boucle du robot
 void loop() {
-  switch (state) {
+  switch (robot_state) {
     case IDLE:
       if (cardPresent()) {
         if (ReadRFID() == 0) {
-          state = LOOP;
+          robot_state = LOOP;
           deplacement(true);
         }
       }
@@ -58,7 +58,7 @@ void loop() {
     case LOOP:
       deplacement();
       if (enddeplacement()) {
-        state = IDLE;
+        robot_state = IDLE;
       }
       break;
   }
