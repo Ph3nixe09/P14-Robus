@@ -9,6 +9,9 @@
 #include <cardiac.h>
 #include <deplacement.h>
 #include <distributor.h>
+#include <door.h>
+
+int first = 0;
 
 void setup() {
   Serial.begin(9600);
@@ -19,14 +22,21 @@ void setup() {
   ThermoInit();
   cardiacInit();
   servoInit();
+  doorInit();
   delay(200);
   beep(1);
 }
 
 void loop() {
-  if (getBumberRear()) {      // bumper arrière : démarre le parcours
-    deplacement(true);
-  }
+    if (first == 0){
+    char key = getNumpad();
+      if (key) { // Une touche a été peser 
+        if (key == 'A') {
+          first ++;
+          deplacement(true);
+        }
+      }
+    }
   // if (getBumberLeft()) {     // bumper avant : arrêt d'urgence
   //   stepdeplacement = false;
   //   stop();

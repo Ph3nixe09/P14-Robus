@@ -7,6 +7,7 @@
 #include <LCD.h>
 #include <ThermoReading.h>
 #include <cardiac.h>
+#include <door.h>
 // Note : There is still some header files to add here
 
 /*
@@ -40,16 +41,20 @@ int bpm;
 long interactions_start_time;
 bool interactions_timer_on = true;
 long interactions_timer_duration;
+long delai_start_time;
 
 // State enums
 enum Interactions_State { // The states are in order
     RFID,
     QUESTIONS,
+    DELAI,
     THERMO, // inclu affichage
     CARDIAC, // inclu affichage
     TOURNER,
+    OUVRIR,
     DISTRIBUTION,
     RAMASSER,
+    FERME,
 } state;
 
 enum Question_State {
@@ -160,18 +165,29 @@ void interactionsControl(bool init = false){
                                 } else {
                                     answer[2] = false;
                                 }
-                                state = THERMO;
-                                subinteractions_state = GETTHERMO;
-                                startInteractionsTimer(10000);
-                                ThermoInit();
-                                n_temp = 0;
-                                tot_temp = 0;
+                                state = DELAI;
+                                delai_start_time = millis();
+                                LCD("Prendre le ","thermometre dans","votre main.","");
                             }
                             break;
                         }
                     }
                 }
                 break;
+            
+            case DELAI:
+            {
+                if(millis() - delai_start_time >= 3000){
+                    state = THERMO;
+                    subinteractions_state = GETTHERMO;
+                    startInteractionsTimer(10000);
+                    ThermoInit();
+                    n_temp = 0;
+                    tot_temp = 0;
+                }
+            }
+            break;
+
             case THERMO:
             {
                 switch (subinteractions_state) {
@@ -269,10 +285,19 @@ void interactionsControl(bool init = false){
             case TOURNER:
                 tourner();
                 if (endMoving()){
+                    state = OUVRIR;
+                    door(1);
+                }
+                break;
+
+            case OUVRIR: 
+                door();
+                if (endDoor()){
                     state = DISTRIBUTION;
                     subinteractions_state = DISTRIBUTE;
                 }
                 break;
+
             case DISTRIBUTION:
                 switch (subinteractions_state) {
                     case DISTRIBUTE:
@@ -316,16 +341,25 @@ void interactionsControl(bool init = false){
                 break;
 
             case RAMASSER: 
+            {
                 char key = getNumpad();
                 if (key) { // Une touche a été peser 
                     if (key == 'A' || key == 'B') {
                         if (key == 'A') {
-                            interactions_running = false;
+                            door(2);
+                            state = FERME;
                         }
                     }
                 }
                 break;
-
+            }
+            case FERME: 
+                door();
+                if (endDoor()){
+                    clearLCD();
+                    interactions_running = false;
+                }
+                break;
         }
     }
 }
