@@ -68,6 +68,5 @@
   "C_Cpp_Runner.useLeakSanitizer": false,
   "C_Cpp_Runner.showCompilationTime": false,
   "C_Cpp_Runner.useLinkTimeOptimization": false,
-  "C_Cpp_Runner.msvcSecureNoWarnings": false,
-  "cmake.sourceDirectory": "C:/Users/filal/OneDrive - Collège Laflèche/Bureau/P14-Robus/lib/Arduino-Temperature-Control-Library-master",
+  "C_Cpp_Runner.msvcSecureNoWarnings": false
 }
