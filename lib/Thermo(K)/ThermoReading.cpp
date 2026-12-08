@@ -3,7 +3,7 @@
 #include <OneWire.h> 
 #include <DallasTemperature.h>
 
-#define ONE_WIRE_BUS 2
+#define ONE_WIRE_BUS 11
 OneWire oneWire(ONE_WIRE_BUS);
 DallasTemperature sensors(&oneWire);
 
@@ -14,9 +14,11 @@ void ThermoInit(){
 //temp. corps humain environ 36degre
 float ThermoReading(){
     sensors.requestTemperatures();
-    delay(1000);
-    float valueTemp;
-    Serial.println(sensors.getTempCByIndex(0));
-    valueTemp=sensors.getTempCByIndex(0);
-    return valueTemp;
+    float valueTemp = sensors.getTempCByIndex(0);
+    Serial.print("Temp: "); Serial.println(valueTemp);
+    if (15 <= valueTemp && valueTemp <= 40) {
+        return valueTemp; 
+    } else {
+        return 0;
+    }
 }

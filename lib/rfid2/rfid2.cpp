@@ -18,6 +18,7 @@ void rfidInit(){
   delay(4);
   rfid.PCD_DumpVersionToSerial();
 }
+
 bool cardPresent(){
   if (rfid.PICC_IsNewCardPresent() && rfid.PICC_ReadCardSerial()){
     return true;
