@@ -8,16 +8,14 @@
 #include <ThermoReading.h>
 #include <cardiac.h>
 #include <door.h>
-// Note : There is still some header files to add here
 
-/*
-    1. RFID : Returns the index of the patient
-    2. Cardiac : Returns the patient's BPM
-    3. Thermo : Returns the temperature of the patient
-    4. Question : Returns a list of answers
-    5. 180° Rotation (Might get included in Pills file)
-    6. Pills : (To be determined by the time left) Depending on the answer and data collected, distribute different color tokens / pills
-    */
+// Skip constants :
+bool skip_all = false;
+const bool skip_rfid = false;
+const bool skip_questions = false;  
+const bool skip_thermo = false;
+const bool skip_cardiac = false;
+const int patient_delay = 15000;
 
 // Variables :
 int ID = 0;
@@ -81,22 +79,36 @@ void startInteractionsTimer(long duration = 3000){
     interactions_timer_duration = duration;
 }
 
-void interactionsControl(bool init = false){
-    if (init){
+void interactionsControl(bool init) {
+    if (init) {
+        if  (skip_rfid) {
+            interactions_running = true;
+            ID = 1;
+            state = QUESTIONS;
+            subinteractions_state = GETTHERMO;
+            LCD("Entrez votre age", "", "Appuyez oui", "pour confirmer");
+        } else {
+            state = RFID;
+            startInteractionsTimer(patient_delay);
+            subinteractions_state = GETNUMBER;
+            LCD("Bonjour!", "presenter votre", "bracelet sur", "le lecteur RFID");
+        }
         memset(age, 0 , 3);
-        state = RFID;
         question_state = AGE;
-        subinteractions_state = GETNUMBER;
         interactions_running = true;
-        LCD("Bonjour!", "presenter votre", "bracelet sur", "le lecteur RFID");
     }
-
+    
     if (interactions_running){
         switch (state) {
             case RFID:
                 switch (subinteractions_state){
                     case GETNUMBER:
-                        if (cardPresent()) {
+                        if (millis() - interactions_start_time >= interactions_timer_duration) {
+                            tourner(180, 0.2);
+                            state = TOURNER;
+                            skip_all = true;
+                            break;
+                        } else if (cardPresent()) {
                             ID = ReadRFID();
                             char msg[10];
                             snprintf(msg, sizeof(msg), "numero %d", ID);
@@ -121,6 +133,15 @@ void interactionsControl(bool init = false){
                 break;
             case QUESTIONS: 
                 {
+                if (skip_questions) {
+                    answer[0] = 0;
+                    answer[1] = 0;
+                    answer[2] = 0;
+                    state = DELAI;
+                    delai_start_time = millis();
+                    LCD("Prendre le ","thermometre dans","votre main.","");
+                    break;
+                }
                 char key = getNumpad();
                 if (key) { // Une touche a été peser 
                     switch(question_state) {
@@ -177,6 +198,17 @@ void interactionsControl(bool init = false){
             
             case DELAI:
             {
+                if (skip_thermo) {
+                    temp = 25;
+                    n_bpm = 0;
+                    tot_bpm = 0;
+                    state = CARDIAC;
+                    subinteractions_state = GETCARDIAC;
+                    cardiacInit();
+                    LCD("Placez votre", "doigt sur le", "capteur", "cardiaque");
+                    startInteractionsTimer(15000);
+                    break;
+                }
                 if(millis() - delai_start_time >= 3000){
                     state = THERMO;
                     subinteractions_state = GETTHERMO;
@@ -238,6 +270,13 @@ void interactionsControl(bool init = false){
                 break;
             case CARDIAC:
             {
+                if (skip_cardiac) {
+                    bpm = 70;
+                    LCD("", "", "", "");
+                    tourner(180, 0.3);
+                    state = TOURNER;
+                    break;
+                }
                 switch (subinteractions_state) {
                     case GETCARDIAC:
                         if (interactions_timer_on) {
@@ -285,8 +324,14 @@ void interactionsControl(bool init = false){
             case TOURNER:
                 tourner();
                 if (endMoving()){
-                    state = OUVRIR;
-                    door(1);
+                    if (skip_all) {
+                        interactions_running = false;
+                        skip_all = false;
+                        break;
+                    } else {
+                        state = OUVRIR;
+                        door(1);
+                    }
                 }
                 break;
 
