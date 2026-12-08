@@ -49,8 +49,8 @@ void distribute(int cylinder = 0) { // 1 gauche, 2 droit, seulement pour initial
 
     else {
         if ((millis() - dist_start_time) >= 500) {
-            distributor_running = false;
             distributorCenter();
+            distributor_running = false;
         }
     }
 }

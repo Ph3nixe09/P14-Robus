@@ -61,6 +61,7 @@ enum Subinteractions_State {
     GETNUMBER,
     GETTHERMO,
     GETCARDIAC,
+    DISTRIBUTE,
     TIMER,
 } subinteractions_state;
 
@@ -268,38 +269,53 @@ void interactionsControl(bool init = false){
                 tourner();
                 if (endMoving()){
                     state = DISTRIBUTION;
+                    subinteractions_state = DISTRIBUTE;
                 }
                 break;
             case DISTRIBUTION:
-                // Rotates the robot to face the patient (angle, speed)(180, 0.5)
-                int trueSizeofAnswer = sizeof(answer) / sizeof(answer[0]);
-                int trueAnswerCounter = 0;
-                for(int i=0; i<(sizeof(answer)/sizeof(answer[0])); i++){
-                    if (answer[i] == true){
-                        trueAnswerCounter++;
+                switch (subinteractions_state) {
+                    case DISTRIBUTE:
+                    {
+                        // Rotates the robot to face the patient (angle, speed)(180, 0.5)
+                        int trueSizeofAnswer = sizeof(answer) / sizeof(answer[0]);
+                        int trueAnswerCounter = 0;
+                        for(int i=0; i<(sizeof(answer)/sizeof(answer[0])); i++){
+                            if (answer[i] == true){
+                                trueAnswerCounter++;
+                            }
+                        }
+                        
+                        if (trueAnswerCounter >= trueSizeofAnswer){
+                            distribute(2); // Distribute a Blue pill
+                        } else {
+                            distribute(1);
+                        }
+                        subinteractions_state = TIMER;
                     }
-                }
-                
-                if (trueAnswerCounter >= trueSizeofAnswer){
-                    distribute(2); // Distribute a Blue pill
-                } else {
-                    distribute(1);
-                }
-                
-                // // To give red pills
-                // if (bpm > 100){ // If the heart rate is higher then 100 BPM then a RED pills is given
-                //     distribute(1); // Distribute a Red pill
-                // }
-                // // To give green pills
-                // if (temp > 23.00){ // If the temperature is higher the the normal temp of 37 Celsius, then a GREEN pill is given
-                //     // Distribute a Blue and Red pill
-                //     distribute(2);
-                // }
-                
-                if (endDistributor()){
-                    interactions_running = false;
+                    break;
+
+                    // // To give red pills
+                    // if (bpm > 100){ // If the heart rate is higher then 100 BPM then a RED pills is given
+                    //     distribute(1); // Distribute a Red pill
+                    // }
+                    // // To give green pills
+                    // if (temp > 23.00){ // If the temperature is higher the the normal temp of 37 Celsius, then a GREEN pill is given
+                    //     // Distribute a Blue and Red pill
+                    //     distribute(2);
+                    // }
+                    
+                    case TIMER:
+                        distribute();
+                        if (endDistributor()){
+                            interactions_running = false;
+                        }
+                        break;
                 }
                 break;
         }
     }
+}
+
+bool endInteractions() {
+    return !interactions_running;
 }

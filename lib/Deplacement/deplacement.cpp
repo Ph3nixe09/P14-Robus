@@ -86,7 +86,7 @@ void deplacement(bool init = false) {
  //Il faut changer du code quand le fichier interaction serait fonctionnel, enlever tourner(180, 25), car il tournera dans l'autre code
       case PROGRAMME_INTERACTION:
         interactionsControl();
-          if (endInteractions()) {
+        if (endInteractions()) {
           tempsDebut = millis();
           etat = ATTENTE;
         } 
@@ -139,40 +139,13 @@ bool enddeplacement() {
 };
 
 
-//Test 
-const char* nomsEtats[] = {
-  "LIGNE_MILIEU", "AVANCER_INTERSECTION", "TOURNER_VERS_CHAMBRE",
- "PROGRAMME_INTERACTION", "ATTENTE","TOURNER_VERS_MILIEU", "DEMI_TOUR_FINAL",
-  "RETOUR_DEPART", "FIN"
-};
+// //Test 
+// const char* nomsEtats[] = {
+//   "LIGNE_MILIEU", "AVANCER_INTERSECTION", "TOURNER_VERS_CHAMBRE",
+//  "PROGRAMME_INTERACTION", "ATTENTE","TOURNER_VERS_MILIEU", "DEMI_TOUR_FINAL",
+//   "RETOUR_DEPART", "FIN"
+// };
 
 
 
-Etat dernierEtat = FIN;
-
-void setup() {
-  Serial.begin(9600);
-  BoardInit();
-  drivetrainInit();
-  beep(1);
-}
-
-
-void loop() {
-  if (getBumberRear()) {      // bumper arrière : démarre le parcours
-    deplacement(true);
-  }
-  if (getBumberLeft()) {     // bumper avant : arrêt d'urgence
-    stepdeplacement = false;
-    stop();
-  }
-
-  deplacement();              // met à jour le parcours
-
-  if (etat != dernierEtat) {  // affiche seulement quand l'état change
-    Serial.println(nomsEtats[etat]);
-    dernierEtat = etat;
-  }
-
-  delay(20);
-}
+// Etat dernierEtat = FIN;
