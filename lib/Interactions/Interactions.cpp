@@ -49,6 +49,7 @@ enum Interactions_State { // The states are in order
     CARDIAC, // inclu affichage
     TOURNER,
     DISTRIBUTION,
+    RAMASSER,
 } state;
 
 enum Question_State {
@@ -307,11 +308,24 @@ void interactionsControl(bool init = false){
                     case TIMER:
                         distribute();
                         if (endDistributor()){
-                            interactions_running = false;
+                            state = RAMASSER;
+                            LCD("I\x02O          NON", "", "", "     \x03 INI\x01     ");
                         }
                         break;
                 }
                 break;
+
+            case RAMASSER: 
+                char key = getNumpad();
+                if (key) { // Une touche a été peser 
+                    if (key == 'A' || key == 'B') {
+                        if (key == 'A') {
+                            interactions_running = false;
+                        }
+                    }
+                }
+                break;
+
         }
     }
 }

@@ -8,6 +8,7 @@
 #include <ThermoReading.h>
 #include <cardiac.h>
 #include <deplacement.h>
+#include <distributor.h>
 
 void setup() {
   Serial.begin(9600);
@@ -17,6 +18,7 @@ void setup() {
   startLCD();
   ThermoInit();
   cardiacInit();
+  servoInit();
   delay(200);
   beep(1);
 }

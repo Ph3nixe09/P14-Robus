@@ -19,61 +19,49 @@ const int PIN_D7 = 43;
 LiquidCrystal lcd(PIN_RS, PIN_E, PIN_D4, PIN_D5, PIN_D6, PIN_D7);
 
 
-uint8_t charCheekL[8] = {
-  0b00011,
-  0b00110,
-  0b00100,
-  0b00100,
-  0b01000,
-  0b01000,
-  0b01000,
-  0b11000
+// 180°-rotated 'F'
+uint8_t flipF[8] = {
+  0b00001,
+  0b00001,
+  0b00001,
+  0b01111,
+  0b00001,
+  0b00001,
+  0b11111,
+  0b00000
 };
 
-// つ (reaching arm)
-uint8_t charArm[8] = {
-  0b00000,
-  0b00000,
+// 180°-rotated 'U'
+uint8_t flipU[8] = {
   0b01110,
   0b10001,
-  0b00001,
-  0b00010,
-  0b01100,
+  0b10001,
+  0b10001,
+  0b10001,
+  0b10001,
+  0b10001,
   0b00000
 };
 
-// ◕ (round eye with upper-left highlight)
-uint8_t charEye[8] = {
+// 180°-rotated '?'
+uint8_t flipQ[8] = {
+  0b00100,
   0b00000,
-  0b00000,
-  0b01110,
-  0b10111,
-  0b11111,
-  0b11111,
+  0b00100,
+  0b01000,
+  0b10000,
+  0b10001,
   0b01110,
   0b00000
-};
-
-// ༽ (right cheek)
-uint8_t charCheekR[8] = {
-  0b11000,
-  0b01100,
-  0b00100,
-  0b00100,
-  0b00010,
-  0b00010,
-  0b00010,
-  0b00011
 };
 
 void startLCD() {
   delay(100);
   lcd.begin(16, 4); // Use (16, 4) if your screen has 16 columns
 
-  lcd.createChar(1, charCheekL); // ༼
-  lcd.createChar(2, charArm);    // つ
-  lcd.createChar(3, charEye);    // ◕
-  lcd.createChar(4, charCheekR); // ༽
+lcd.createChar(1, flipF); // \x01 = upside-down F
+  lcd.createChar(2, flipU); // \x02 = upside-down U
+  lcd.createChar(3, flipQ); // \x03 = upside-down ?
 
   lcd.clear(); // Returns the LCD from CGRAM to normal display mode
   delay(5);

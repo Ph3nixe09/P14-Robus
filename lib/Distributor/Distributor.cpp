@@ -11,6 +11,8 @@ bool distributor_running = false;
 long dist_start_time;
 long dist_timer_duration;
 int step = 0;
+long close_start_time;
+int end = 0;
 
 // Fonction du bras qui vont être appeler
 void distributorPill1() {
@@ -28,16 +30,28 @@ void distributorCenter() {
 void servoInit() {
     SERVO_Enable(0); 
     distributorCenter();
-
+    delay(500);  //JE SAIS MAIS SINON ON REVIENT JAMAIS DANS SETUP
+    SERVO_Disable(0);
 }
     
 void servoOff() {
-    distributorCenter();
-    SERVO_Disable(0); // Distributeur
+    if (end == 0) {
+        close_start_time = millis();
+        distributorCenter();
+        end++;
+    }
+
+    else {
+        if ((millis() - close_start_time) >= 500) {
+            SERVO_Disable(0);
+            distributor_running = false;
+        }
+    }
 }
 
 void distribute(int cylinder = 0) { // 1 gauche, 2 droit, seulement pour initialiser
     if (cylinder != 0) {
+        SERVO_Enable(0);
         distributor_running = true;
         dist_start_time = millis();
         if (cylinder == 1) {
@@ -45,12 +59,12 @@ void distribute(int cylinder = 0) { // 1 gauche, 2 droit, seulement pour initial
         } else {
             distributorPill2();
         } 
+        end = 0;
     }
 
     else {
         if ((millis() - dist_start_time) >= 500) {
-            distributorCenter();
-            distributor_running = false;
+            servoOff();
         }
     }
 }
