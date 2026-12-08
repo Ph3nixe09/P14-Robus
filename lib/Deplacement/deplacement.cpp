@@ -24,10 +24,8 @@ enum Etat {
   AVANCER_INTERSECTION,
   TOURNER_VERS_CHAMBRE,
   PROGRAMME_INTERACTION,
-  AVANCER_INTERACTION,
   ATTENTE,
   TOURNER_VERS_MILIEU,
-  INTERSECTION,
   DEMI_TOUR_FINAL,
   RETOUR_DEPART,
   FIN
@@ -79,55 +77,33 @@ void deplacement(bool init = false) {
 
       case TOURNER_VERS_CHAMBRE:
         tourner(0, 0);   // on continue le virage
-
         if (endMoving()) { 
-          tempsDebut = millis();
-          followLine (0.15);   
-        }
-        if (millis() - tempsDebut >= 1500) { 
-          stop();
-          etat = AVANCER_INTERACTION;
-        }
-        break;
-
-      case AVANCER_INTERACTION:
-         if (endMoving()) { 
           interactionsControl(true);
-          etat = PROGRAMME_INTERACTION;
-         }
+          etat = PROGRAMME_INTERACTION; 
+        }
         break;
-        
 
  //Il faut changer du code quand le fichier interaction serait fonctionnel, enlever tourner(180, 25), car il tournera dans l'autre code
       case PROGRAMME_INTERACTION:
         interactionsControl();
-          if (endInteractions()) {
+        if (endInteractions()) {
           tempsDebut = millis();
           etat = ATTENTE;
         } 
         break;
 
-      case TOURNER_VERS_MILIEU:
-        tourner(0, 0);
-        followLine (0.15);
-        if (millis() - tempsDebut >= 1500) {
-          stop();
-          etat = ATTENTE;
-        }
-        break;
-
      case ATTENTE:
       if (millis() - tempsDebut >= 1000) {
         tourner(coteChambre * 90, 0.15);
-        tempsDebut = millis();
-        etat = INTERSECTION;
+        etat = TOURNER_VERS_MILIEU;
        } 
         break;
 
-      case INTERSECTION:
+      case TOURNER_VERS_MILIEU:
+        tourner(0, 0);
         if (endMoving()) {
           nbChambre = nbChambre + 1;
-          resetSuiviLigne();
+          resetSuiviLigne(); 
           etat = LIGNE_MILIEU;
         }
         break;
@@ -161,3 +137,15 @@ void deplacement(bool init = false) {
 bool enddeplacement() {
     return !stepdeplacement;
 };
+
+
+// //Test 
+// const char* nomsEtats[] = {
+//   "LIGNE_MILIEU", "AVANCER_INTERSECTION", "TOURNER_VERS_CHAMBRE",
+//  "PROGRAMME_INTERACTION", "ATTENTE","TOURNER_VERS_MILIEU", "DEMI_TOUR_FINAL",
+//   "RETOUR_DEPART", "FIN"
+// };
+
+
+
+// Etat dernierEtat = FIN;
