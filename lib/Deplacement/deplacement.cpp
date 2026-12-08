@@ -121,17 +121,21 @@ void deplacement(bool init = false) {
         followLine(0.25);
         if (millis() - tempsDebut > DUREE_RETOUR_MS) {
           stop();
+          tourner(180, 0.15);
           etat = FIN;
         }
         break;
   
 
       case FIN:
-        stop();
-        stepdeplacement = false;
+        tourner();
+        if (endMoving()) {
+          stop();
+          stepdeplacement = false;
+        }
         break;
-
-}      }
+      }      
+  }
 }
 
 bool enddeplacement() {
