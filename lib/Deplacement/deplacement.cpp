@@ -26,6 +26,7 @@ enum Etat {
   PROGRAMME_INTERACTION,
   AVANCER_INTERACTION,
   RETOUR_VERS_MILIEU,
+  AJUSTEMENT_MILIEU,
   INTERSECTION,
   DEMI_TOUR_FINAL,
   RETOUR_DEPART,
@@ -85,7 +86,7 @@ void deplacement(bool init = false) {
         break;
 
       case AVANCER_INTERACTION:
-          if (millis() - tempsDebut >= 2750) {
+          if (getLineLeft_L() && getLineRight_R()) {
           stop();
           interactionsControl(true);
           etat = PROGRAMME_INTERACTION;
@@ -106,14 +107,21 @@ void deplacement(bool init = false) {
 
 
      case RETOUR_VERS_MILIEU:
-      if (millis() - tempsDebut >= 2800) {
-        stop();
-        tourner(coteChambre * 91, 0.15);
-        etat = INTERSECTION;}
+      if (getLineLeft_L() && getLineRight_R()) {
+        driveDistance(15, 0.05);
+        etat = AJUSTEMENT_MILIEU;}
       else {
         followLine(0.15);
        }
       break;
+ 
+      case AJUSTEMENT_MILIEU:
+        driveDistance(0,0);
+        if (endMoving()){
+         tourner(coteChambre * 91, 0.15);
+          etat = INTERSECTION;
+        }
+        break;
 
       case INTERSECTION:
         tourner(0,0);
@@ -135,7 +143,7 @@ void deplacement(bool init = false) {
 
       case RETOUR_DEPART:
         followLine(0.25);
-        if (millis() - tempsDebut > DUREE_RETOUR_MS) {
+        if (getLineLeft_L() && getLineRight_R()) {
           stop();
           tourner(182, 0.15);
           etat = FIN;
