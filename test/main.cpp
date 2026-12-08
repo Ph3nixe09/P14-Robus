@@ -1,19 +1,20 @@
-#include <LibRobus.h>
 #include <Arduino.h>
-#include <Drivetrain.h>
-#include <DriveCommands.h>
-#include <LED.h>
-#include <rfid2.h>
-#include <InfraReceiv.h>
-#include <Distributor.h>
-#include <LCD.h>
+#include <numpad.h>
 #include <Interactions.h>
+#include <LCD.h>
+#include <Drivetrain.h>
+#include <rfid2.h>
+#include <LibRobus.h>
+#include <ThermoReading.h>
+#include <cardiac.h>
+#include <deplacement.h>
+#include <distributor.h>
+#include <door.h>
 
 
 enum RobotState {
-  WAITING_FOR_IR,
-  TEST_COMMAND,
-  FOLLOWING_LINE,
+  IDLE,
+  LOOP,
 };
 
 int count;
@@ -28,58 +29,36 @@ bool testing = true;
 void setup() { 
   Serial.begin(9600);
   BoardInit();
-  ledInit();
   drivetrainInit();
-  servoInit();
   rfidInit();
   startLCD();
-  count = 0;
+  ThermoInit();
+  cardiacInit();
+  servoInit();
+  doorInit();
 
-  state = WAITING_FOR_IR;
+  state = IDLE;
   beep(3);
   delay(200);  
 }
 
 // Boucle du robot
 void loop() {
-  // if(cardPresent()){
-    
-  //   Serial.println(ReadRFID());
-  // }
-  //Safety bumper et infrarouge pour la détection d'obstacle
-  // // if (ir_safety){
-  // //   if (getIRFront() > 300){
-  // //     buffer ++;
-  // //     if (buffer >= 3){
-  // //       stop();
-  // //       state = WAITING_FOR_IR;
-  // //       bumper_safety = false;  //A enlever sur le final
-  // //     }
-  // //   }
-  // //   else{
-  // //     buffer = 0;
-  // //   }
-  // // }
-  // if (bumper_safety){
-  //   if (getBumberAny()){
-  //     stop();
-  //     state = WAITING_FOR_IR;
-  //     bumper_safety = false;  //Pour pas arreter direct (a enlever sur le final)
-  //     delay(200);  //Pour pas activer le test direct (a enlever sur le final)
-  //   }
-  // }
-
   switch (state) {
-    case WAITING_FOR_IR:
-      if (getBumberFront() && testing) { // POUR TESTER
-        interactionsControl(true);
-        state = TEST_COMMAND;
+    case IDLE:
+      if (cardPresent()) {
+        if (ReadRFID() == 0) {
+          state = LOOP;
+          deplacement(true);
+        }
       }
-
       break;
     
-    case TEST_COMMAND:
-      interactionsControl();
+    case LOOP:
+      deplacement();
+      if (enddeplacement()) {
+        state = IDLE;
+      }
       break;
   }
   delay(20); // clock de la boucle
