@@ -265,7 +265,7 @@ void interactionsControl(bool init = false){
             }
             break;
             case TOURNER:
-                tourner(180, 0.2);
+                tourner();
                 if (endMoving()){
                     state = DISTRIBUTION;
                 }
@@ -282,17 +282,19 @@ void interactionsControl(bool init = false){
                 
                 if (trueAnswerCounter >= trueSizeofAnswer){
                     distribute(2); // Distribute a Blue pill
+                } else {
+                    distribute(1);
                 }
                 
-                // To give red pills
-                if (bpm > 100){ // If the heart rate is higher then 100 BPM then a RED pills is given
-                    distribute(1); // Distribute a Red pill
-                }
-                // To give green pills
-                if (temp > 23.00){ // If the temperature is higher the the normal temp of 37 Celsius, then a GREEN pill is given
-                    // Distribute a Blue and Red pill
-                    distribute(2);
-                }
+                // // To give red pills
+                // if (bpm > 100){ // If the heart rate is higher then 100 BPM then a RED pills is given
+                //     distribute(1); // Distribute a Red pill
+                // }
+                // // To give green pills
+                // if (temp > 23.00){ // If the temperature is higher the the normal temp of 37 Celsius, then a GREEN pill is given
+                //     // Distribute a Blue and Red pill
+                //     distribute(2);
+                // }
                 
                 if (endDistributor()){
                     interactions_running = false;
