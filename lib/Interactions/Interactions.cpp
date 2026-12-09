@@ -15,7 +15,7 @@ const bool skip_rfid = false;
 const bool skip_questions = false;  
 const bool skip_thermo = false;
 const bool skip_cardiac = false;
-const int patient_delay = 3000;
+const int patient_delay = 15000;
 
 // Variables :
 int ID = 0;
@@ -23,6 +23,13 @@ bool answer[3] = {false, false, false}; // 1 : true si adulte, false si enfant 2
 bool interactions_running = false;
 char age[3]  = {""};
 int agelen = 0;
+int init_distribute = 1;
+int true_sizeof_Answer = 0;
+int true_answer_counter = 0;
+
+// Distribution varaibles
+int pills_distribution_indexes[] = {1,2,1}; // can be arranged in different order
+int index = 0;
 
 // Cardiac variables
 int tot_temp;
@@ -65,13 +72,13 @@ enum Subinteractions_State {
     GETNUMBER,
     GETTHERMO,
     GETCARDIAC,
-    DISTRIBUTE,
+    DISTRIBUTE1,
+    DISTRIBUTE2,
+    DISTRIBUTE3,
     TIMER,
 } subinteractions_state;
 
 const char* affichage;
-
-
 
 void startInteractionsTimer(long duration = 3000){
     interactions_start_time = millis();
@@ -96,6 +103,7 @@ void interactionsControl(bool init) {
         memset(age, 0 , 3);
         question_state = AGE;
         interactions_running = true;
+        index = 0;
     }
     
     if (interactions_running){
@@ -131,12 +139,14 @@ void interactionsControl(bool init) {
                         break;
                 }
                 break;
+                
             case QUESTIONS: 
+            {
                 {
                 if (skip_questions) {
-                    answer[0] = 0;
-                    answer[1] = 0;
-                    answer[2] = 0;
+                    answer[0] = 1;
+                    answer[1] = 1;
+                    answer[2] = 1;
                     state = DELAI;
                     delai_start_time = millis();
                     LCD("Prendre le ","thermometre dans","votre main.","");
@@ -161,9 +171,9 @@ void interactionsControl(bool init) {
                             } else if (key == 'A') {
                                 question_state = Q1;
                                 if (atoi(age) <= 18) {
-                                    answer[0] = false;
-                                } else {
                                     answer[0] = true;
+                                } else {
+                                    answer[0] = false;
                                 }
                                 LCD("As-tu mal", "a la tete?", "", "oui ou non");
                             }
@@ -195,7 +205,7 @@ void interactionsControl(bool init) {
                     }
                 }
                 break;
-            
+            }
             case DELAI:
             {
                 if (skip_thermo) {
@@ -217,13 +227,14 @@ void interactionsControl(bool init) {
                     n_temp = 0;
                     tot_temp = 0;
                 }
+                break;
             }
-            break;
 
             case THERMO:
             {
                 switch (subinteractions_state) {
                     case GETTHERMO:
+                    {
                         if (interactions_timer_on) {
                             int current_temp = ThermoReading();
                             if (current_temp != 0) {
@@ -233,7 +244,7 @@ void interactionsControl(bool init) {
                                 snprintf(msg, sizeof(msg), "actuelle: %d", current_temp);
                                 LCD("Temperature", msg, "", "");
                             }
-
+                            
                             if (millis() - interactions_start_time > interactions_timer_duration) {
                                 if (n_temp == 0) {
                                     temp = 20 + ((millis() % 20) / 10);
@@ -250,10 +261,13 @@ void interactionsControl(bool init) {
                             subinteractions_state = TIMER;
                         }
                         break;
+                    }
+
                     case TIMER:
+                    {
                         if (interactions_timer_on){
                             long delta = millis() - interactions_start_time;
-
+                            
                             if (delta > interactions_timer_duration){
                                 n_bpm = 0;
                                 tot_bpm = 0;
@@ -268,15 +282,17 @@ void interactionsControl(bool init) {
                     }
                 }
                 break;
+            }
             case CARDIAC:
             {
                 if (skip_cardiac) {
-                    bpm = 70;
+                    bpm = 80;
                     LCD("", "", "", "");
                     tourner(180, 0.3);
                     state = TOURNER;
                     break;
                 }
+
                 switch (subinteractions_state) {
                     case GETCARDIAC:
                         if (interactions_timer_on) {
@@ -318,10 +334,10 @@ void interactionsControl(bool init) {
                         }
                         break;
                 }
-
+                break;
             }
-            break;
             case TOURNER:
+            {
                 tourner();
                 if (endMoving()){
                     if (skip_all) {
@@ -334,57 +350,106 @@ void interactionsControl(bool init) {
                     }
                 }
                 break;
+            }
 
             case OUVRIR: 
+            {
                 door();
                 if (endDoor()){
                     state = DISTRIBUTION;
-                    subinteractions_state = DISTRIBUTE;
+                    subinteractions_state = DISTRIBUTE1;
                 }
                 break;
+            }
 
             case DISTRIBUTION:
+            {
                 switch (subinteractions_state) {
-                    case DISTRIBUTE:
+                    case DISTRIBUTE1:
                     {
-                        // Rotates the robot to face the patient (angle, speed)(180, 0.5)
-                        int trueSizeofAnswer = sizeof(answer) / sizeof(answer[0]);
-                        int trueAnswerCounter = 0;
-                        for(int i=0; i<(sizeof(answer)/sizeof(answer[0])); i++){
-                            if (answer[i] == true){
-                                trueAnswerCounter++;
+                        if (init_distribute == 1){
+                            if (true_answer_counter >= true_sizeof_Answer){
+                                // Rotates the robot to face the patient (angle, speed)(180, 0.5)
+                                true_sizeof_Answer = sizeof(answer) / sizeof(answer[0]);
+                                for(int i=0; i<true_sizeof_Answer; i++){
+                                    if (answer[i] == true){
+                                        Serial.print(answer[i]);
+                                        true_answer_counter++;
+                                    }
+                                }
+                                Serial.print(true_answer_counter);
+                                Serial.print(true_sizeof_Answer);
+
+                                distribute(pills_distribution_indexes[index]);
+                                index++;
+                                init_distribute = 0;
+                            }else{
+                                subinteractions_state = DISTRIBUTE2;
                             }
                         }
-                        
-                        if (trueAnswerCounter >= trueSizeofAnswer){
-                            distribute(2); // Distribute a Blue pill
-                        } else {
-                            distribute(1);
-                        }
-                        subinteractions_state = TIMER;
-                    }
-                    break;
 
-                    // // To give red pills
-                    // if (bpm > 100){ // If the heart rate is higher then 100 BPM then a RED pills is given
-                    //     distribute(1); // Distribute a Red pill
-                    // }
-                    // // To give green pills
-                    // if (temp > 23.00){ // If the temperature is higher the the normal temp of 37 Celsius, then a GREEN pill is given
-                    //     // Distribute a Blue and Red pill
-                    //     distribute(2);
-                    // }
-                    
+                        distribute();
+
+                        if (endDistributor()){
+                            subinteractions_state = DISTRIBUTE2;
+                            init_distribute = 1;
+                        }
+                        break;
+                    }
+
+                    case DISTRIBUTE2:
+                    {
+                        if (init_distribute == 1){
+                            if (bpm > 75){ // If the heart rate is higher then 75 BPM then a pills is given
+                                distribute(pills_distribution_indexes[index]);
+                                index++;
+                                init_distribute = 0;
+                            }else {
+                                subinteractions_state = DISTRIBUTE3;
+                            }
+                        }
+
+                        distribute();
+
+                        if (endDistributor()){
+                            subinteractions_state = DISTRIBUTE3;
+                            init_distribute = 1;
+                        }
+                        break;
+                    }
+
+                    case DISTRIBUTE3:
+                    {
+                        if (init_distribute == 1){
+                            if (temp > 23.00){ // If the temperature is higher the the normal temp of 23 Celsius, then a pill is given
+                                distribute(pills_distribution_indexes[index]);
+                                init_distribute = 0;
+                            }else {
+                                subinteractions_state = TIMER;
+                            }
+                        }
+
+                        distribute();
+                        
+                        if (endDistributor()){
+                            subinteractions_state = TIMER;
+                            init_distribute = 1;
+                        }
+                        break;
+                    }
+
                     case TIMER:
+                    {
                         distribute();
                         if (endDistributor()){
                             state = RAMASSER;
                             LCD("I\x02O          NON", "", "", "     \x03 INI\x01     ");
                         }
                         break;
+                    }
                 }
                 break;
-
+            }
             case RAMASSER: 
             {
                 char key = getNumpad();
@@ -399,12 +464,14 @@ void interactionsControl(bool init) {
                 break;
             }
             case FERME: 
+            {
                 door();
                 if (endDoor()){
                     clearLCD();
                     interactions_running = false;
                 }
                 break;
+            }
         }
     }
 }
