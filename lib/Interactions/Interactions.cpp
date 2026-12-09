@@ -21,7 +21,7 @@ const int patient_delay = 15000;
 int ID = 0;
 bool answer[3] = {false, false, false}; // 1 : true si adulte, false si enfant 2 : tete, 3 : gorge
 bool interactions_running = false;
-char age[3]  = {""};
+char age[4]  = {'0','0','0','\0'};
 int agelen = 0;
 int init_distribute = 1;
 int true_sizeof_Answer = 0;
@@ -159,23 +159,42 @@ void interactionsControl(bool init) {
                             if (isdigit(key)) {
                                 if (agelen == 0) {
                                     age[0] = '0';
-                                    age[1] = key;
+                                    age[1] = '0';
+                                    age[2] = key;
+                                    agelen = 1;
 
                                 } else if (agelen == 1) {
+                                    age[1] = age[2];
+                                    age[2] = key;
+                                    agelen = 2;
+                                } else if (agelen == 2) {
                                     age[0] = age[1];
-                                    age[1] = key;
+                                    age[1] = age[2];
+                                    age[2] = key;
                                     agelen = 0;
                                 }
-                                agelen += 1;
                                 LCD("Entrez votre age", age, "Appuyez oui", "pour confirmer");
                             } else if (key == 'A') {
-                                question_state = Q1;
-                                if (atoi(age) <= 18) {
-                                    answer[0] = true;
-                                } else {
-                                    answer[0] = false;
+                                int valeurAge = atoi(age);
+                                if (valeurAge != 0 && valeurAge <= 122) {
+                                    question_state = Q1;
+                                    if (atoi(age) <= 18) {
+                                        answer[0] = true;
+                                    } else {
+                                        answer[0] = false;
+                                    }
+                                    LCD("As-tu mal", "a la tete?", "", "oui ou non");
                                 }
-                                LCD("As-tu mal", "a la tete?", "", "oui ou non");
+                                else{
+                                    LCD("Entrez votre age", " Age non valide", "Appuyez oui", "pour confirmer");
+                                }
+                            }
+                            else if (key == 'B') {
+                                age[0] = '0';
+                                age[1] = '0';
+                                age[2] = '0';
+                                agelen = 0;
+                                LCD("Entrez votre age", "", "Appuyez oui", "pour confirmer");
                             }
                             break;
                         case Q1:
@@ -256,7 +275,7 @@ void interactionsControl(bool init) {
                         } else {
                             char msg[18];
                             snprintf(msg, sizeof(msg), "moyenne: %d", temp);
-                            LCD("Temperature", msg, "", "");
+                            LCD("Temperature", msg, "", "  Relachez svp  ");
                             startInteractionsTimer();
                             subinteractions_state = TIMER;
                         }
@@ -316,7 +335,7 @@ void interactionsControl(bool init) {
                         } else {
                             char msg[18];
                             snprintf(msg, sizeof(msg), "moyen: %d", bpm);
-                            LCD("Rythme cardiaque", msg, "", "");
+                            LCD("Rythme cardiaque", msg, "", "  Relachez svp  ");
                             startInteractionsTimer();
                             subinteractions_state = TIMER;
                         }
@@ -443,7 +462,7 @@ void interactionsControl(bool init) {
                         distribute();
                         if (endDistributor()){
                             state = RAMASSER;
-                            LCD("I\x02O          NON", "", "", "     \x03 INI\x01     ");
+                            LCD("", "", " I\x02O <= \x03 INI\x01  ", "");
                         }
                         break;
                     }

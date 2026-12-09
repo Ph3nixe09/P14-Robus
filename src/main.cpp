@@ -24,7 +24,7 @@ enum RobotState robot_state;
 bool ir_safety = true;
 int buffer = 0;
 bool bumper_safety = false;  //True sur le final
-bool testing = true;
+bool testing = false;
 uint16_t ir_distance_0;
 uint16_t ir_distance_2;
 uint16_t ir_distance_3;
@@ -55,6 +55,10 @@ void loop() {
           robot_state = LOOP;
           deplacement(true);
         }
+      }
+      else if (testing){
+        robot_state = LOOP;
+        deplacement(true);
       }
       break;
     
