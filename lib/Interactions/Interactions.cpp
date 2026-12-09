@@ -15,7 +15,7 @@ const bool skip_rfid = false;
 const bool skip_questions = false;  
 const bool skip_thermo = false;
 const bool skip_cardiac = false;
-const int patient_delay = 3000;
+const int patient_delay = 15000;
 
 // Variables :
 int ID = 0;
@@ -23,11 +23,11 @@ bool answer[3] = {false, false, false}; // 1 : true si adulte, false si enfant 2
 bool interactions_running = false;
 char age[3]  = {""};
 int agelen = 0;
+int init_distribute = 1;
+int true_sizeof_Answer = 0;
+int true_answer_counter = 0;
 
 // Distribution varaibles
-// int available_index[2] = {1, 2};
-// int last_column = 0;
-// int actual_column = 0;
 int pills_distribution_indexes[] = {1,2,1}; // can be arranged in different order
 int index = 0;
 
@@ -72,7 +72,9 @@ enum Subinteractions_State {
     GETNUMBER,
     GETTHERMO,
     GETCARDIAC,
-    DISTRIBUTE,
+    DISTRIBUTE1,
+    DISTRIBUTE2,
+    DISTRIBUTE3,
     TIMER,
 } subinteractions_state;
 
@@ -102,7 +104,6 @@ void interactionsControl(bool init) {
         question_state = AGE;
         interactions_running = true;
         index = 0;
-        //last_column = available_index[0]; // initialize the default column as the left one
     }
     
     if (interactions_running){
@@ -143,9 +144,9 @@ void interactionsControl(bool init) {
             {
                 {
                 if (skip_questions) {
-                    answer[0] = 0;
-                    answer[1] = 0;
-                    answer[2] = 0;
+                    answer[0] = 1;
+                    answer[1] = 1;
+                    answer[2] = 1;
                     state = DELAI;
                     delai_start_time = millis();
                     LCD("Prendre le ","thermometre dans","votre main.","");
@@ -170,9 +171,9 @@ void interactionsControl(bool init) {
                             } else if (key == 'A') {
                                 question_state = Q1;
                                 if (atoi(age) <= 18) {
-                                    answer[0] = false;
-                                } else {
                                     answer[0] = true;
+                                } else {
+                                    answer[0] = false;
                                 }
                                 LCD("As-tu mal", "a la tete?", "", "oui ou non");
                             }
@@ -285,7 +286,7 @@ void interactionsControl(bool init) {
             case CARDIAC:
             {
                 if (skip_cardiac) {
-                    bpm = 70;
+                    bpm = 80;
                     LCD("", "", "", "");
                     tourner(180, 0.3);
                     state = TOURNER;
@@ -356,7 +357,7 @@ void interactionsControl(bool init) {
                 door();
                 if (endDoor()){
                     state = DISTRIBUTION;
-                    subinteractions_state = DISTRIBUTE;
+                    subinteractions_state = DISTRIBUTE1;
                 }
                 break;
             }
@@ -364,59 +365,76 @@ void interactionsControl(bool init) {
             case DISTRIBUTION:
             {
                 switch (subinteractions_state) {
-                    case DISTRIBUTE:
+                    case DISTRIBUTE1:
                     {
-                        // Rotates the robot to face the patient (angle, speed)(180, 0.5)
-                        int true_sizeof_Answer = sizeof(answer) / sizeof(answer[0]);
-                        int true_answer_counter = 0;
-                        for(int i=0; i<(sizeof(answer)/sizeof(answer[0])); i++){
-                            if (answer[i] == true){
-                                true_answer_counter++;
+                        if (init_distribute == 1){
+                            if (true_answer_counter >= true_sizeof_Answer){
+                                // Rotates the robot to face the patient (angle, speed)(180, 0.5)
+                                true_sizeof_Answer = sizeof(answer) / sizeof(answer[0]);
+                                for(int i=0; i<true_sizeof_Answer; i++){
+                                    if (answer[i] == true){
+                                        Serial.print(answer[i]);
+                                        true_answer_counter++;
+                                    }
+                                }
+                                Serial.print(true_answer_counter);
+                                Serial.print(true_sizeof_Answer);
+
+                                distribute(pills_distribution_indexes[index]);
+                                index++;
+                                init_distribute = 0;
+                            }else{
+                                subinteractions_state = DISTRIBUTE2;
                             }
                         }
 
-                        if (true_answer_counter >= true_sizeof_Answer){
-                            /*if (last_column == available_index[0]){ 
-                                actual_column = available_index[1]; // equals the opposite of last_column
-                                distribute(actual_column);
-                                last_column = actual_column;
+                        distribute();
+
+                        if (endDistributor()){
+                            subinteractions_state = DISTRIBUTE2;
+                            init_distribute = 1;
+                        }
+                        break;
+                    }
+
+                    case DISTRIBUTE2:
+                    {
+                        if (init_distribute == 1){
+                            if (bpm > 75){ // If the heart rate is higher then 75 BPM then a pills is given
+                                distribute(pills_distribution_indexes[index]);
+                                index++;
+                                init_distribute = 0;
                             }else {
-                                actual_column = last_column;
-                                distribute(actual_column);
-                                last_column = available_index[0];
-                            }*/
-                            distribute(pills_distribution_indexes[index]);
-                            index++;
+                                subinteractions_state = DISTRIBUTE3;
+                            }
                         }
 
-                        if (bpm > 75){ // If the heart rate is higher then 75 BPM then a pills is given
-                            /*if (last_column == available_index[0]){ 
-                                actual_column = available_index[1]; // equals the opposite of last_column
-                                distribute(actual_column);
-                                last_column = actual_column;
+                        distribute();
+
+                        if (endDistributor()){
+                            subinteractions_state = DISTRIBUTE3;
+                            init_distribute = 1;
+                        }
+                        break;
+                    }
+
+                    case DISTRIBUTE3:
+                    {
+                        if (init_distribute == 1){
+                            if (temp > 23.00){ // If the temperature is higher the the normal temp of 23 Celsius, then a pill is given
+                                distribute(pills_distribution_indexes[index]);
+                                init_distribute = 0;
                             }else {
-                                actual_column = last_column;
-                                distribute(actual_column);
-                                last_column = available_index[0];
-                            }*/
-                            distribute(pills_distribution_indexes[index]);
-                            index++;
+                                subinteractions_state = TIMER;
+                            }
                         }
 
-                        if (temp > 23.00){ // If the temperature is higher the the normal temp of 23 Celsius, then a pill is given
-                            /*if (last_column == available_index[0]){ 
-                                actual_column = available_index[1]; // equals the opposite of last_column
-                                distribute(actual_column);
-                                last_column = actual_column;
-                            }else {
-                                actual_column = last_column;
-                                distribute(actual_column);
-                                last_column = available_index[0];
-                            }*/
-                            distribute(pills_distribution_indexes[index]);
+                        distribute();
+                        
+                        if (endDistributor()){
+                            subinteractions_state = TIMER;
+                            init_distribute = 1;
                         }
-
-                        subinteractions_state = TIMER;
                         break;
                     }
 
