@@ -3,6 +3,7 @@
 #include <Drivetrain.h>
 #include <DriveCommands.h>   
 #include <Interactions.h>
+#include <LCD.h>
 
 const unsigned long DUREE_RETOUR_MS = 9600;
 int nbChambre = 0;
@@ -102,6 +103,7 @@ void deplacement(bool init = false) {
           if (endInteractions()) {
           tempsDebut = millis();
           etat = RETOUR_VERS_MILIEU;
+          clearLCD();
         } 
         break;
 
