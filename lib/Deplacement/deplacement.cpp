@@ -5,14 +5,14 @@
 #include <Interactions.h>
 #include <LCD.h>
 
-const unsigned long DUREE_RETOUR_MS = 9600;
 int nbChambre = 0;
+int Chambrevisite = 5;  //Pour aller à moins ou plus de chambres
 int coteChambre = 0;   // -1 = gauche, +1 = droite
 bool stepdeplacement;
-unsigned long tempsDebut = 0;
 extern float I;
 extern float last_time;
 extern float last_error;
+bool choix = true;
 
 void resetSuiviLigne() {
   I = 0;
@@ -50,9 +50,8 @@ void deplacement(bool init = false) {
       switch (etat) {
     
       case LIGNE_MILIEU:
-        if (nbChambre >= 5) {
+        if (nbChambre >= Chambrevisite) {
           tourner(180, 0.15);
-          tempsDebut = millis(); 
           etat = DEMI_TOUR_FINAL;
         }
         else if (getLineLeft_L() || getLineRight_R()) {
@@ -81,7 +80,6 @@ void deplacement(bool init = false) {
       case TOURNER_VERS_CHAMBRE:
         tourner(0, 0);   // on continue le virage
         if (endMoving()) { 
-          tempsDebut = millis();
           etat = AVANCER_INTERACTION;
         }
         break;
@@ -101,7 +99,6 @@ void deplacement(bool init = false) {
       case PROGRAMME_INTERACTION:
         interactionsControl();
           if (endInteractions()) {
-          tempsDebut = millis();
           etat = RETOUR_VERS_MILIEU;
           clearLCD();
         } 
@@ -136,8 +133,7 @@ void deplacement(bool init = false) {
 
       case DEMI_TOUR_FINAL:
         tourner(0, 0);
-        if (millis() - tempsDebut > 300 && endMoving()) {
-        tempsDebut = millis();
+        if (endMoving()) {
         resetSuiviLigne(); 
         etat = RETOUR_DEPART;
       }
@@ -168,6 +164,16 @@ bool enddeplacement() {
     return !stepdeplacement;
 };
 
+bool etatdeplacement(){
+  if (etat == PROGRAMME_INTERACTION){
+    choix = false;
+    return choix;
+  }
+  else{
+    choix = true;
+    return choix;
+  }
+}
 
 // //Test 
 // const char* nomsEtats[] = {

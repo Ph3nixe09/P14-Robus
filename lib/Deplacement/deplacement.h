@@ -3,5 +3,6 @@
 
 void deplacement(bool init = false);
 bool enddeplacement();
+bool etatdeplacement();
 
 #endif
