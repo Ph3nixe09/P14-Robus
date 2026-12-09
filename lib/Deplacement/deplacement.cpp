@@ -62,9 +62,12 @@ void deplacement(bool init = false) {
           if (getLineRight_R()) {
             coteChambre = 1;
           }
-          driveDistance(16, 0.15);   // Car le suiveur de ligne détecte les lignes avant que le robot soit en position de tourner
+          driveDistance(14, 0.15);   // Car le suiveur de ligne détecte les lignes avant que le robot soit en position de tourner
           etat = AVANCER_INTERSECTION;
         }
+       
+
+
         else {
           followLine(0.20);
         }
@@ -107,7 +110,7 @@ void deplacement(bool init = false) {
 
      case RETOUR_VERS_MILIEU:
       if (getLineLeft_L() && getLineRight_R()) {
-        driveDistance(15, 0.05);
+        driveDistance(14, 0.05);
         etat = AJUSTEMENT_MILIEU;}
       else {
         followLine(0.15);
