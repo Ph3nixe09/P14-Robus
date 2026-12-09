@@ -15,7 +15,7 @@ const bool skip_rfid = false;
 const bool skip_questions = false;  
 const bool skip_thermo = false;
 const bool skip_cardiac = false;
-const int patient_delay = 15000;
+const int patient_delay = 3000;
 
 // Variables :
 int ID = 0;
