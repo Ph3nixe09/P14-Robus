@@ -62,7 +62,7 @@ void deplacement(bool init = false) {
           if (getLineRight_R()) {
             coteChambre = 1;
           }
-          driveDistance(16, 0.15);   // on lance l'avance jusqu'au centre de l'intersection
+          driveDistance(16, 0.15);   // Car le suiveur de ligne détecte les lignes avant que le robot soit en position de tourner
           etat = AVANCER_INTERSECTION;
         }
         else {
@@ -70,22 +70,22 @@ void deplacement(bool init = false) {
         }
         break;
       case AVANCER_INTERSECTION:
-        driveDistance(0, 0.15);   // on continue l'avance
+        driveDistance(0, 0);   
         if (endMoving()) {
-          tourner(coteChambre * 91, 0.15);   // on lance le virage
+          tourner(coteChambre * 91, 0.15);   // Virage à droite ou a gauche
           etat = TOURNER_VERS_CHAMBRE;
         }
         break;
 
       case TOURNER_VERS_CHAMBRE:
-        tourner(0, 0);   // on continue le virage
+        tourner(0, 0);   
         if (endMoving()) { 
           etat = AVANCER_INTERACTION;
         }
         break;
 
       case AVANCER_INTERACTION:
-          if (getLineLeft_L() && getLineRight_R()) {
+          if (getLineLeft_L() && getLineRight_R()) { //Arrête lorsque 2 lignes sont détecté et lance interactions
           stop();
           interactionsControl(true);
           etat = PROGRAMME_INTERACTION;
@@ -95,8 +95,8 @@ void deplacement(bool init = false) {
         break;
         
 
- //Il faut changer du code quand le fichier interaction serait fonctionnel, enlever tourner(180, 25), car il tournera dans l'autre code
-      case PROGRAMME_INTERACTION:
+ 
+      case PROGRAMME_INTERACTION: 
         interactionsControl();
           if (endInteractions()) {
           etat = RETOUR_VERS_MILIEU;
@@ -175,13 +175,3 @@ bool etatdeplacement(){
   }
 }
 
-// //Test 
-// const char* nomsEtats[] = {
-//   "LIGNE_MILIEU", "AVANCER_INTERSECTION", "TOURNER_VERS_CHAMBRE",
-//  "PROGRAMME_INTERACTION", "ATTENTE","TOURNER_VERS_MILIEU", "DEMI_TOUR_FINAL",
-//   "RETOUR_DEPART", "FIN"
-// };
-
-
-
-// Etat dernierEtat = FIN;
