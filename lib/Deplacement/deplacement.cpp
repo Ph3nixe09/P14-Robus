@@ -32,8 +32,8 @@ enum Etat {
   INTERSECTION,
   DEMI_TOUR_FINAL,
   RETOUR_DEPART,
-  TOURNER_60, //Si le robot perd la ligne 
-  TOURNER_120,
+  // TOURNER_60, //Si le robot perd la ligne 
+  //TOURNER_120,
   FIN
 };
 
@@ -70,11 +70,11 @@ void deplacement(bool init = false) {
           }
         else {
           followLine(0.20);
-          if (!getLineLeft() && !getLineMid() && !getLineRight()){
+          /* if (!getLineLeft() && !getLineMid() && !getLineRight()){
              stop();
              tourner(60, 0.15);
             etat = TOURNER_60;
-           } 
+           } */
         }
         break;
 
@@ -165,7 +165,7 @@ void deplacement(bool init = false) {
         stepdeplacement = false;
         }
       break;
-
+/*
       case TOURNER_60:
         tourner(0,0);
         if (getLineMid()) {
@@ -190,7 +190,7 @@ void deplacement(bool init = false) {
           stop();
           etat = FIN;   // ligne introuvable
         }
-        break;
+        break; */
 
 }      }
 }
