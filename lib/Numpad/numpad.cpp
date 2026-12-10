@@ -12,7 +12,7 @@ char hexaKeys[ROWS][COLS] = {
 };
 
 byte rowPins[ROWS] = {47, 46, 45, 44};  
-byte colPins[COLS] = {29, 37, 49, 48};  //Félix et Santiago sont tlm perdu c fou
+byte colPins[COLS] = {29, 37, 49, 48};
 // byte rowPins[ROWS] = {30, 32, 34, 36};  
 // byte colPins[COLS] = {22, 24, 26, 28}; 
 
