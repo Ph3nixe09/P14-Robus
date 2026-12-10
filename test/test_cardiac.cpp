@@ -7,7 +7,7 @@ long interactions_start_time;
 bool interactions_timer_on = true;
 long interactions_timer_duration;
 
-void startInteractionsTimer(long duration = 10000){
+void startInteractionsTimer(long duration = 100000){
     interactions_start_time = millis();
     interactions_timer_on = true;
     interactions_timer_duration = duration;
