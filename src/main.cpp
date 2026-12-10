@@ -67,7 +67,7 @@ void loop() {
         ir_distance_0 = ROBUS_ReadIR(0);
         ir_distance_2 = ROBUS_ReadIR(2);
         ir_distance_3 = ROBUS_ReadIR(3);
-        if (ir_distance_3 >= 500 || ir_distance_2 >= 500 || ir_distance_0 >= 500){
+        if (ir_distance_3 >= 500 || ir_distance_2 >= 450 || ir_distance_0 >= 500){
           buffer++;
           if (buffer >= 3){
             stop();
