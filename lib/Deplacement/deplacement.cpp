@@ -9,6 +9,7 @@ int nbChambre = 0;
 int Chambrevisite = 5;  //Pour aller à moins ou plus de chambres
 int coteChambre = 0;   // -1 = gauche, +1 = droite
 bool stepdeplacement;
+unsigned long perteLigneDebut = 0;
 extern float I;
 extern float last_time;
 extern float last_error;
@@ -31,6 +32,8 @@ enum Etat {
   INTERSECTION,
   DEMI_TOUR_FINAL,
   RETOUR_DEPART,
+  TOURNER_60, //Si le robot perd la ligne 
+  TOURNER_120,
   FIN
 };
 
@@ -64,18 +67,21 @@ void deplacement(bool init = false) {
           }
           driveDistance(14, 0.15);   // Car le suiveur de ligne détecte les lignes avant que le robot soit en position de tourner
           etat = AVANCER_INTERSECTION;
-        }
-       
-
-
+          }
         else {
           followLine(0.20);
+          if (!getLineLeft() && !getLineMid() && !getLineRight()){
+             stop();
+             tourner(60, 0.15);
+            etat = TOURNER_60;
+           } 
         }
         break;
+
       case AVANCER_INTERSECTION:
         driveDistance(0, 0);   
         if (endMoving()) {
-          tourner(coteChambre * 91, 0.15);   // Virage à droite ou a gauche
+          tourner(coteChambre * 90, 0.15);   // Virage à droite ou a gauche
           etat = TOURNER_VERS_CHAMBRE;
         }
         break;
@@ -120,7 +126,7 @@ void deplacement(bool init = false) {
       case AJUSTEMENT_MILIEU:
         driveDistance(0,0);
         if (endMoving()){
-         tourner(coteChambre * 91, 0.15);
+         tourner(coteChambre * 90, 0.15);
           etat = INTERSECTION;
         }
         break;
@@ -132,7 +138,7 @@ void deplacement(bool init = false) {
           resetSuiviLigne();
           etat = LIGNE_MILIEU;
         }
-        break;
+      break;
 
       case DEMI_TOUR_FINAL:
         tourner(0, 0);
@@ -140,16 +146,16 @@ void deplacement(bool init = false) {
         resetSuiviLigne(); 
         etat = RETOUR_DEPART;
       }
-        break;
+      break;
 
       case RETOUR_DEPART:
         followLine(0.25);
         if (getLineLeft_L() && getLineRight_R()) {
           stop();
-          tourner(182, 0.15);
+          tourner(180, 0.15);
           etat = FIN;
         }
-        break;
+      break;
   
 
       case FIN:
@@ -157,6 +163,32 @@ void deplacement(bool init = false) {
       if (endMoving()) {
         stop();
         stepdeplacement = false;
+        }
+      break;
+
+      case TOURNER_60:
+        tourner(0,0);
+        if (getLineMid()) {
+          stop();
+          resetSuiviLigne();
+          etat = LIGNE_MILIEU;
+        }
+        else if (endMoving()) {
+          tourner(-120,0.15);
+          etat = TOURNER_120;
+        }
+      break;
+
+      case TOURNER_120:
+        tourner(0,0);
+        if (getLineMid()) {
+          stop();
+          resetSuiviLigne();
+          etat = LIGNE_MILIEU;
+        }
+        else if (endMoving()) {
+          stop();
+          etat = FIN;   // ligne introuvable
         }
         break;
 
