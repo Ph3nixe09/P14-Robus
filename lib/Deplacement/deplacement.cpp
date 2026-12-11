@@ -96,6 +96,7 @@ void deplacement(bool init = false) {
       case AVANCER_INTERACTION:
           if (getLineLeft_L() && getLineRight_R()) { //Arrête lorsque 2 lignes sont détecté et lance interactions
           stop();
+          delay(20); //Fix LCD
           interactionsControl(true);
           etat = PROGRAMME_INTERACTION;
         }
